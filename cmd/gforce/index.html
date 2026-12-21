@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GForce · Albion replays</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1014;--panel:#171a20;--border:#2c3039;--ink:#f4f6fb;--muted:#a3acbb;--mint:#74e4c2;--amber:#f9c476}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.53 "Segoe UI",sans-serif}
+header,main{max-width:1180px;margin:auto;padding:0 32px}
+header,.row,.actions{display:flex;align-items:center;gap:12px}
+header{height:92px;border-bottom:1px solid var(--border)}
+.brand{font-size:22px;letter-spacing:-.7px;font-weight:700}
+.region{color:var(--muted);border-left:1px solid #444956;padding-left:16px;margin-left:5px}
+.tag{margin-left:auto;background:#292f39;color:#c5cfdf;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.tag:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:8px;vertical-align:1px}
+.live{color:var(--mint);background:#18332e}
+main{padding-top:36px;padding-bottom:48px;display:grid;grid-template-columns:minmax(0,1.66fr) minmax(340px,1fr);gap:30px}
+h1,h2,h3,p{margin:0}
+h1{font-size:29px;letter-spacing:-.8px;font-weight:650}
+h2{font-size:17px;font-weight:600}
+h3{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+p{color:var(--muted);margin:5px 0 0}
+a{color:var(--mint);text-underline-offset:3px}
+button,input{font:inherit;border:1px solid #373e48;border-radius:7px;color:inherit}
+button{background:#272c35;padding:9px 14px;cursor:pointer;font-size:13px;font-weight:600}
+button:hover:enabled{filter:brightness(1.13)}
+button:disabled{opacity:.52;cursor:default}
+.primary{background:var(--mint);color:#08231e;border-color:transparent}
+input{display:block;width:100%;margin-top:5px;background:#101217;padding:9px 10px;font-size:14px;font-weight:400}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+input::placeholder{color:#777f90}
+label{display:block;font-weight:600;color:#dee3ec;margin:16px 0 0;font-size:13px}
+aside,article,.empty{background:var(--panel);border:1px solid var(--border);border-radius:14px;align-self:start}
+section{min-width:0}
+aside>div,aside>details{padding:21px 23px}
+aside>*+*{border-top:1px solid var(--border)}
+summary{font-size:16px;font-weight:600;cursor:pointer}
+summary::marker{font-size:12px;color:var(--muted)}
+details[open] summary{margin-bottom:13px}
+aside p,.small,small{font-size:13px;overflow-wrap:anywhere}
+.small,small{color:var(--muted)}
+small{display:block;margin-top:5px}
+aside button{margin-top:16px}
+.wide{width:100%}
+.empty{margin-top:24px;padding:72px 28px;text-align:center;background:#13161b;border-style:dashed;border-color:#393f4a}
+.empty svg{width:230px;max-width:100%;margin-bottom:20px}
+.empty p{max-width:330px;margin:7px auto}
+#feed{margin-top:22px;display:grid;gap:13px}
+article{padding:19px 21px}
+.row{justify-content:space-between;align-items:baseline}
+.row>span{white-space:nowrap;font-size:12px;font-weight:600;color:var(--mint)}
+.amber,.row>.amber{color:var(--amber)}
+.actions{flex-wrap:wrap;margin-top:14px}
+.actions a{font-size:13px}
+.kill{border-top:1px solid var(--border);padding-top:13px;margin-top:13px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.kill a{color:var(--ink);font-weight:600;text-decoration:none}
+.kill a:hover{text-decoration:underline}
+.error{color:#ffb7ab;background:#361f22;border:1px solid #673439;border-radius:8px;padding:12px 14px;margin-top:16px;overflow-wrap:anywhere}
+#verified,#account{color:var(--mint)}
+#verified:empty{display:none}
+details[open] #verified{margin-top:5px}
+[hidden]{display:none!important}
+@media(max-width:800px){header,main{padding-left:18px;padding-right:18px}header{height:72px}main{grid-template-columns:1fr;padding-top:20px;gap:18px}aside{grid-row:1}.empty{padding:40px 20px}.region{display:none}.row{flex-wrap:wrap}aside>div,aside>details{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+<svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M29 5H12a8 8 0 0 0-8 8v10a8 8 0 0 0 8 8h12a8 8 0 0 0 8-8v-7" stroke="#74e4c2" stroke-width="3.5" stroke-linecap="round"/><path d="m14 11 11 7-11 7Z" fill="#74e4c2"/><circle cx="31" cy="5" r="4" fill="#74e4c2"/></svg>
+<span class="brand">GForce</span><span class="region">Albion Online · EU</span>
+<span id="mode" class="tag">Preview</span>
+</header>
+<main>
+<section>
+<h1>Replay queue</h1>
+<p id="info">Connect Discord to check new replays here.</p>
+<div class="error" id="warning" role="alert" hidden></div>
+<div class="empty" id="empty">
+<svg viewBox="0 0 240 88" aria-hidden="true" fill="none">
+<path d="M2 44h236" stroke="#313943" stroke-dasharray="3 5"/>
+<path d="M14 39v10m9-14v18m9-26v34m9-22v10m9-16v22m9-35v48m9-42v36m9-30v24m86-26v28m9-39v50m9-43v36m9-29v22m9-17v12m9-21v30m9-23v16m9-13v10" stroke="#37474d" stroke-linecap="round" stroke-width="4"/>
+<circle cx="120" cy="44" r="33" fill="#18332e" stroke="#346257"/><path d="M113 31 133 44 113 57Z" fill="#74e4c2"/>
+</svg>
+<h2>No new replays</h2>
+<p id="hint">Only MP4s saved after setup appear here. Your existing recordings stay untouched.</p>
+</div>
+<div id="feed"></div>
+</section>
+<aside>
+<details id="setup" open>
+<summary>Replay folder &amp; Discord<small id="verified"></small></summary>
+<form id="settings">
+<label>Albion recording folder<input id="folder" required placeholder="D:\Videos\Albion Online" autocomplete="off"></label>
+<small>Use a dedicated folder. Every new MP4 here is eligible.</small>
+<label>Character name<input id="player" required autocomplete="off"></label>
+<label>KillBoard message link<input id="example" type="url" required placeholder="https://discord.com/channels/…" autocomplete="off"></label>
+<small>Right-click a KillBoard#1 card in your kills channel and select Copy Message Link.</small>
+<label>Discord bot token<input id="token" type="password" placeholder="Paste your bot token" autocomplete="off"></label>
+<small>Use a separate bot with Message Content Intent enabled. <a href="https://discord.com/developers/applications" target="_blank" rel="noreferrer">Discord developer portal</a></small>
+<button class="wide" id="save">Check Discord &amp; watch folder</button>
+</form>
+</details>
+<div>
+<h2>YouTube</h2>
+<p id="account"></p>
+<p id="googleHint">Select your <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noreferrer">Google Desktop app</a> JSON file to sign in. You can preview matches without it.</p>
+<input id="file" type="file" accept=".json" hidden>
+<button id="connect" class="wide">Connect YouTube</button>
+</div>
+<div>
+<h2>Automatic sharing</h2>
+<p id="privacy">Preview keeps clips on your PC. Sharing uploads new matched clips as unlisted videos and replies to the exact Discord post. Anyone with the link can watch.</p>
+<button id="toggle" class="primary wide" disabled>Start sharing</button>
+<button id="alerts" class="wide" hidden>Notify me when a clip needs a choice</button>
+<div class="error" id="issue" role="alert" hidden></div>
+</div>
+</aside>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+let current, initialized = false, previous = '', busy = false
+const notified = new Set()
+function report(id, msg) {
+  $(id).textContent = msg
+  $(id).hidden = !msg
+}
+function element(parent, tag, label, cls = '') {
+  const item = document.createElement(tag)
+  item.textContent = label
+  item.className = cls
+  parent.append(item)
+  return item
+}
+function link(parent, text, url) {
+  const a = element(parent,'a',text)
+  a.href = url
+  a.target = '_blank'
+  a.rel = 'noreferrer'
+}
+function button(parent,text,id,event,cls) {
+  const b = element(parent,'button',text,cls)
+  b.onclick = () => post('/choose',{id,event})
+}
+function clock(iso) {
+  return new Date(iso).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})
+}
+function renderClip(c) {
+  const box = element($('feed'),'article','')
+  const row = element(box,'div','','row')
+  element(row,'h3',c.Name)
+  const when = new Date(c.End)
+  const left = Math.ceil((when.getTime()+current.Wait*1000-Date.now())/60000)
+  const labels = {waiting:left>0?'Checking in '+left+' min':'Waiting for KillBoard',preview:'Preview only',choose:'Choose a kill',ready:'Queued',shared:'Shared',missed:'No matching post',duplicate:'Already matched',skipped:'Skipped',invalid:'Cannot read video',failed:'Needs attention'}
+  if (c.ID === current.Active) labels.ready = c.Video?'Posting reply':'Uploading '+current.Progress+'%'
+  element(row,'span',labels[c.Phase],['choose','failed','invalid'].includes(c.Phase)?'amber':'')
+  element(box,'p',when.toLocaleDateString()+' · '+clock(when-c.Duration/1e6)+' – '+clock(c.End)+' · '+(c.Size/1048576).toFixed(1)+' MB','small')
+  if (c.Error) element(box,'p',c.Error,'error')
+  if (c.Phase === 'choose') {
+    element(box,'p','Select the kill for this clip, or skip it.')
+    if (!notified.has(c.ID) && 'Notification' in window && Notification.permission === 'granted') {
+      notified.add(c.ID)
+      const n = new Notification('Choose a KillBoard post',{body:c.Name,tag:c.ID})
+      n.onclick = () => window.focus()
+    }
+  }
+  for (const k of c.Kills || []) {
+    const line = element(box,'div','','kill')
+    const who = element(line,'div','')
+    link(who,k.Killer+' → '+k.Victim+' ↗','https://killboard-1.com/eu/event/'+k.ID)
+    element(who,'small',k.Role+' · '+clock(k.Time))
+    if (c.Phase === 'choose') button(line,'Share here',c.ID,k.ID,'primary')
+  }
+  const actions = document.createElement('div')
+  actions.className='actions'
+  if (['waiting','choose','preview','failed'].includes(c.Phase)) {
+    const play = element(actions,'button','Play clip')
+    play.onclick = () => post('/play',{id:c.ID})
+  }
+  if (c.Video) link(actions,'Open video ↗','https://youtu.be/'+c.Video)
+  if (c.Phase === 'failed') button(actions,c.Video?'Retry reply':'Retry upload',c.ID,c.Kills[0].ID)
+  if (['waiting','choose','failed'].includes(c.Phase)) button(actions,'Skip',c.ID,0)
+  if (actions.childElementCount) box.append(actions)
+}
+function render(data) {
+  current = data
+  const {Folder,Player,Example,Sample,Live,Connected,Clips} = data
+  if (!initialized) {
+    $('folder').value = Folder
+    $('player').value = Player
+    $('example').value = Example
+    $('setup').open = !Folder
+    initialized = true
+  }
+  document.title = (Clips.some(c=>c.Phase==='choose')?'Choose a kill · ':'')+'GForce · Albion replays'
+  $('mode').className = 'tag'+(Live?' live':'')
+  $('mode').textContent = Live?'Sharing on':'Preview'
+  $('info').textContent = Folder?Player+' · Watching for new replays. Checking each clip after '+data.Wait/60+' minutes.':'Connect Discord to check new replays here.'
+  $('hint').textContent = Folder?'Use your usual NVIDIA Instant Replay shortcut. Keep the GForce window running while you play.':'Only MP4s saved after setup appear here. Your existing recordings stay untouched.'
+  $('empty').hidden = Clips.length>0
+  $('verified').textContent = Sample?'Verified · '+Sample:''
+  $('token').required = !Folder
+  $('token').placeholder = Folder?'Leave blank to keep saved token':'Paste your bot token'
+  $('save').disabled = Live || busy
+  $('connect').disabled = busy
+  $('googleHint').hidden = Connected
+  $('account').textContent = Connected?'Connected · Unlisted uploads':''
+  $('connect').textContent = Connected?'Reconnect YouTube':'Connect YouTube'
+  $('toggle').textContent = Live?'Stop sharing':'Start sharing'
+  $('privacy').textContent = Live?'New matches go to YouTube as unlisted videos. The bot replies with the link under the matching kill. Anyone with the link can watch.':'Preview keeps clips on your PC. Sharing uploads new matched clips as unlisted videos and replies to the exact Discord post. Anyone with the link can watch.'
+  $('toggle').className = Live?'wide':'primary wide'
+  $('toggle').disabled = busy || !Folder || !Connected
+  $('alerts').hidden = !Live || !('Notification' in window) || Notification.permission !== 'default'
+  report('warning',data.Error)
+  const key = JSON.stringify([Clips,data.Active,data.Progress,Math.floor(Date.now()/60000)])
+  if (key !== previous) {
+    $('feed').replaceChildren()
+    Clips.forEach(renderClip)
+    previous = key
+  }
+}
+async function refresh() {
+  try {
+    const r = await fetch('/status')
+    if (!r.ok) throw Error()
+    render(await r.json())
+  } catch {
+    report('warning','GForce is offline. Reopen gforce.exe to continue.')
+  }
+}
+async function post(path, body) {
+  if (busy) return
+  busy = true
+  report('issue','')
+  render(current)
+  if (path === '/settings') $('save').textContent = 'Checking Discord…'
+  try {
+    const response = await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    if (!response.ok) throw Error(await response.text())
+    const next = await response.json()
+    if (next) location.assign(next)
+    if (path === '/settings') {
+      $('token').value = ''
+      $('setup').open = false
+    }
+  } catch (e) {
+    report('issue',e.message)
+    $('issue').scrollIntoView({block:'nearest'})
+  } finally {
+    busy = false
+    $('save').textContent = 'Check Discord & watch folder'
+    await refresh()
+  }
+}
+$('settings').onsubmit = e => {
+  e.preventDefault()
+  post('/settings',{folder:$('folder').value,player:$('player').value,example:$('example').value,token:$('token').value})
+}
+$('connect').onclick = () => $('file').click()
+$('file').onchange = async () => {
+  const file = $('file').files[0]
+  if (!file) return
+  try { await post('/youtube',JSON.parse(await file.text())) }
+  catch { report('issue','Choose a Google Desktop app JSON file.') }
+  $('file').value = ''
+}
+$('toggle').onclick = () => {
+  const question = current.Live?'Stop sharing and skip pending clips? Videos already uploaded will stay on YouTube.':'Automatically upload new matched replays as unlisted YouTube videos and reply in Discord? Anyone with a link can watch, including any recorded voice chat.'
+  if (confirm(question)) post('/mode',{live:!current.Live})
+}
+$('alerts').onclick = async () => { await Notification.requestPermission(); render(current) }
+refresh()
+setInterval(()=>{if (!busy) refresh()},3000)
+</script>
+</body>
+</html>

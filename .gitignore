@@ -1,0 +1,8 @@
+/dist/
+*.exe
+*.test
+*.out
+.env
+client_secret*.json
+settings.local.json
+*.dpapi
