@@ -13,6 +13,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
+	"unicode/utf8"
 
 	"github.com/Kahuna517/gforce_clip_albion/internal/replay"
 )
@@ -34,7 +36,7 @@ func (l *login) start(google youtube, callback string) string {
 	return "https://accounts.google.com/o/oauth2/v2/auth?" + url.Values{
 		"client_id": {google.ID}, "redirect_uri": {callback}, "response_type": {"code"},
 		"scope": {"https://www.googleapis.com/auth/youtube.upload"}, "access_type": {"offline"},
-		"state": {l.State}, "prompt": {"consent"}, "code_challenge_method": {"S256"},
+		"state": {l.State}, "prompt": {"select_account consent"}, "code_challenge_method": {"S256"},
 		"code_challenge": {base64.RawURLEncoding.EncodeToString(challenge[:])},
 	}.Encode()
 }
@@ -77,10 +79,44 @@ func (l login) finish(ctx context.Context, code string) (youtube, error) {
 	return l.Google, nil
 }
 
+func shortSilver(amount int64) string {
+	switch {
+	case amount >= 999_500_000:
+		return fmt.Sprintf("%.2fb", float64(amount)/1e9)
+	case amount >= 999_500:
+		return fmt.Sprintf("%.2fm", float64(amount)/1e6)
+	case amount >= 1000:
+		return fmt.Sprintf("%dk", (amount+500)/1000)
+	default:
+		return strconv.FormatInt(amount, 10)
+	}
+}
+
+func suggestedTitle(k replay.Kill) string {
+	title := fmt.Sprintf("Albion Online | %s vs %s", k.Killer, k.Victim)
+	if k.KillerIP > 0 && k.VictimIP > 0 {
+		title += fmt.Sprintf(" | IP %d vs %d", k.KillerIP, k.VictimIP)
+	}
+	if k.Silver > 0 {
+		title += " | ~" + shortSilver(k.Silver) + " silver"
+	}
+	return title
+}
+
+func checkTitle(title string) error {
+	if strings.TrimSpace(title) == "" || utf8.RuneCountInString(title) > 100 || strings.ContainsAny(title, "<>\r\n") {
+		return errors.New("use a YouTube title of 1–100 characters without angle brackets or line breaks")
+	}
+	return nil
+}
+
 func startUpload(ctx context.Context, access string, k replay.Kill, size int64) (string, error) {
+	if err := checkTitle(k.Title); err != nil {
+		return "", err
+	}
 	body := map[string]any{
 		"snippet": map[string]string{
-			"title":       fmt.Sprintf("Albion Online | %s vs %s", k.Killer, k.Victim),
+			"title":       k.Title,
 			"description": fmt.Sprintf("https://killboard-1.com/eu/event/%d", k.ID),
 		},
 		"status": map[string]string{"privacyStatus": "unlisted"},
@@ -106,6 +142,7 @@ func startUpload(ctx context.Context, access string, k replay.Kill, size int64) 
 }
 
 var videoID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,25}$`)
+var errUploadExpired = errors.New("YouTube upload expired. Check YouTube Studio for an existing video before using Retry upload to start over")
 
 func upload(ctx context.Context, session, access string, file io.ReaderAt, size int64, resume bool, progress func(int64)) (string, error) {
 	const chunkSize = 4 << 20
@@ -134,6 +171,9 @@ func upload(ctx context.Context, session, access string, file io.ReaderAt, size 
 		}
 		res, err := send(req, &video)
 		if err != nil {
+			if res != nil && res.StatusCode == http.StatusNotFound {
+				return "", errUploadExpired
+			}
 			return "", err
 		}
 		if res.StatusCode != 308 {
@@ -145,17 +185,25 @@ func upload(ctx context.Context, session, access string, file io.ReaderAt, size 
 		}
 		var next int64
 		if value := res.Header.Get("Range"); value != "" {
-			last, err := strconv.ParseInt(strings.TrimPrefix(value, "bytes=0-"), 10, 64)
-			if err != nil || last < 0 || last >= size-1 {
+			position, ok := strings.CutPrefix(value, "bytes=0-")
+			last, err := strconv.ParseUint(position, 10, 63)
+			if !ok || err != nil || int64(last) >= size-1 {
 				return "", errors.New("invalid YouTube upload position")
 			}
-			next = last + 1
+			next = int64(last) + 1
 		}
 		if !resume && (next <= offset || next > offset+n) {
 			return "", errors.New("YouTube did not acknowledge the uploaded bytes")
 		}
 		offset, resume = next, false
 		progress(offset)
+		if delay := retryAfter(res.Header); delay > 0 {
+			select {
+			case <-ctx.Done():
+				return "", ctx.Err()
+			case <-time.After(delay):
+			}
+		}
 	}
 	return "", errors.New("empty replay")
 }

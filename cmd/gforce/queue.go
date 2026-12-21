@@ -25,12 +25,30 @@ type recording struct {
 	Duration     time.Duration
 	Phase, Error string
 	Kills        []replay.Kill
+	Cut          *cut `json:",omitempty"`
 	Video        string
+	RetryAt      time.Time `json:",omitzero"`
 }
 
 type clip struct {
 	recording
-	Session string
+	Session    string
+	UploadHash string `json:",omitempty"`
+	Retries    int    `json:",omitempty"`
+}
+
+// Offsets are relative to the original recording. Matching always uses its
+// original duration and timestamp, even when only a few seconds are shared.
+type cut struct {
+	StartMS, EndMS int64
+}
+
+func (r *recording) validCut(part *cut) bool {
+	return part != nil && part.StartMS >= 0 && part.StartMS < part.EndMS && part.EndMS <= r.Duration.Milliseconds()
+}
+
+func (r *recording) trimmed() bool {
+	return r.Cut != nil && (r.Cut.StartMS != 0 || r.Cut.EndMS != r.Duration.Milliseconds())
 }
 
 type state struct {
@@ -40,7 +58,10 @@ type state struct {
 	Clips    []*clip
 }
 
-func (c *clip) open(folder string) (*os.File, error) {
+func (c *recording) open(folder string) (*os.File, error) {
+	if filepath.Base(c.Name) != c.Name || !strings.EqualFold(filepath.Ext(c.Name), ".mp4") {
+		return nil, errors.New("invalid recording name")
+	}
 	f, err := openClip(filepath.Join(folder, c.Name))
 	if err != nil {
 		return nil, err
@@ -98,23 +119,28 @@ func (s *state) scan(since, now time.Time) (bool, error) {
 	return changed, nil
 }
 
-func (s *state) earliest(now time.Time) time.Time {
-	var from time.Time
+// End the search even when Discord or Albion is unavailable.
+func (s *state) pollWindow(now time.Time) (from time.Time, expired bool) {
 	for _, c := range s.Clips {
-		if c.Phase == "waiting" && now.Sub(c.End) >= settle {
-			start := c.End.Add(-c.Duration)
-			if from.IsZero() || start.Before(from) {
-				from = start
-			}
+		if c.Phase != "waiting" || now.Sub(c.End) < settle {
+			continue
+		}
+		if now.Sub(c.End) >= expire {
+			c.Phase, expired = "missed", true
+			continue
+		}
+		start := c.End.Add(-c.Duration)
+		if from.IsZero() || start.Before(from) {
+			from = start
 		}
 	}
-	return from
+	return from, expired
 }
 
 func (s *state) claimed(id int64) bool {
 	for _, c := range s.Clips {
 		switch c.Phase {
-		case "shared", "ready", "failed":
+		case "shared", "ready", "retry", "failed":
 			if c.Kills[0].ID == id {
 				return true
 			}
@@ -138,44 +164,41 @@ func (s *state) match(now time.Time, kills []replay.Kill) bool {
 				duplicate = true
 				continue
 			}
+			k.Title = suggestedTitle(k)
 			c.Kills = append(c.Kills, k)
 		}
 		switch {
 		case len(c.Kills) == 0 && duplicate:
 			c.Phase = "duplicate"
-		case len(c.Kills) == 0 && now.Sub(c.End) < expire:
-			continue
 		case len(c.Kills) == 0:
-			c.Phase = "missed"
+			continue
 		case !s.Live:
 			c.Phase = "preview"
-		case len(c.Kills) > 1 || duplicate || slices.ContainsFunc(s.Clips, func(other *clip) bool {
-			return c != other && (other.Phase == "waiting" || other.Phase == "choose") &&
-				c.Kills[0].InClip(other.End, other.Duration)
-		}):
-			c.Phase = "choose"
 		default:
-			c.Phase = "ready"
+			c.Phase = "choose"
 		}
 		changed = true
 	}
 	return changed
 }
 
-func (s *state) choose(id string, event int64) error {
+func (s *state) choose(id string, event int64, part *cut, title string) error {
 	for _, c := range s.Clips {
 		if c.ID != id {
 			continue
 		}
-		if event == 0 && (c.Phase == "waiting" || c.Phase == "choose" || c.Phase == "failed") {
-			c.Phase, c.Error = "skipped", ""
+		if event == 0 && (c.Phase == "waiting" || c.Phase == "choose" || c.Phase == "retry" || c.Phase == "failed") {
+			c.Phase, c.Error, c.RetryAt = "skipped", "", time.Time{}
 			return nil
 		}
 		if !s.Live {
 			return errors.New("sharing is off")
 		}
-		if c.Phase == "failed" && c.Kills[0].ID == event {
-			c.Phase, c.Error = "ready", ""
+		if c.Phase == "failed" && c.Kills[0].ID == event && part == nil {
+			if c.Video == "" && !c.validCut(c.Cut) {
+				return errors.New("review the recording before uploading")
+			}
+			c.Phase, c.Error, c.Retries = "ready", "", 0
 			return nil
 		}
 		if c.Phase != "choose" || s.claimed(event) {
@@ -183,6 +206,14 @@ func (s *state) choose(id string, event int64) error {
 		}
 		for _, k := range c.Kills {
 			if k.ID == event {
+				if !c.validCut(part) {
+					return errors.New("select a start and end inside this recording")
+				}
+				k.Title = strings.TrimSpace(title)
+				if err := checkTitle(k.Title); err != nil {
+					return err
+				}
+				c.Cut, c.Error = part, ""
 				c.Kills, c.Phase = []replay.Kill{k}, "ready"
 				for _, other := range s.Clips {
 					if other.Phase == "choose" {

@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
 	_ "embed"
 	"encoding/json"
 	"errors"
@@ -36,10 +37,14 @@ func main() {
 	}
 	a := &app{
 		since: time.Now(), cache: make(map[int64]replay.Event),
+		trimDir: filepath.Join(dir, "trims"), connection: rand.Text(),
 		saveState: func(s *state) error { return s.save(path) },
 	}
 	if err := a.load(path); err != nil {
 		log.Fatal(err)
+	}
+	if a.restoreReviews(false) {
+		a.persist()
 	}
 	go a.run(context.Background())
 	fmt.Printf("GForce · Albion EU\nOpen %s in your browser.\nKeep this window open while playing. Press Ctrl+C to stop.\n", origin)
@@ -54,6 +59,8 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Referrer-Policy", "no-referrer")
 	w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+	w.Header().Set("Cross-Origin-Resource-Policy", "same-origin")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
 	if r.Host != address || (r.Method == "POST" && r.Header.Get("Origin") != origin) {
 		http.Error(w, "Local requests only", http.StatusForbidden)
 		return
@@ -66,6 +73,8 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.Write(page)
 	case r.Method == "GET" && r.URL.Path == "/status":
 		a.status(w)
+	case (r.Method == "GET" || r.Method == "HEAD") && r.URL.Path == "/media":
+		a.media(w, r)
 	case r.Method == "POST":
 		next, err := a.action(w, r)
 		if err != nil {
@@ -91,6 +100,7 @@ func (a *app) status(w http.ResponseWriter) {
 		"Folder": a.Settings.Folder, "Player": a.Settings.Player, "Example": a.Settings.Example,
 		"Sample": a.Settings.Sample, "Live": a.Live, "Connected": a.Google.Refresh != "",
 		"Clips": clips, "Active": a.active, "Progress": a.progress, "Wait": settle.Seconds(),
+		"Connection": a.connection, "CanSwitch": a.canSwitch(),
 		"Error": strings.TrimSpace(a.scanError + " " + a.pollError),
 	})
 }
@@ -102,6 +112,9 @@ func (a *app) action(w http.ResponseWriter, r *http.Request) (string, error) {
 		Live                           bool
 		ID                             string
 		Event                          int64
+		Cut                            *cut
+		Title                          string
+		Connection                     string
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 32768)).Decode(&in); err != nil {
 		return "", errors.New("invalid request")
@@ -131,23 +144,17 @@ func (a *app) action(w http.ResponseWriter, r *http.Request) (string, error) {
 		}
 		a.Settings = s
 		a.setMode(false, time.Now())
-	case "/youtube":
+	case "/youtube", "/switch":
+		if !a.canSwitch() {
+			return "", errors.New("wait for pending uploads or skip their retries before switching YouTube channels")
+		}
+		if r.URL.Path == "/switch" {
+			in.Installed = youtube{ID: a.Google.ID, Secret: a.Google.Secret}
+		}
 		if in.Installed.ID == "" || in.Installed.Secret == "" {
 			return "", errors.New("select the Google Desktop app JSON file")
 		}
 		return a.login.start(in.Installed, origin), nil
-	case "/play":
-		for _, c := range a.Clips {
-			if c.ID == in.ID {
-				file, err := c.open(a.Settings.Folder)
-				if err != nil {
-					return "", err
-				}
-				defer file.Close()
-				return "", windows.ShellExecute(0, windows.StringToUTF16Ptr("open"), windows.StringToUTF16Ptr(file.Name()), nil, nil, windows.SW_SHOWNORMAL)
-			}
-		}
-		return "", errors.New("unknown clip")
 	case "/mode":
 		if in.Live && (a.Google.Refresh == "" || a.Settings.Channel == "") {
 			return "", errors.New("connect Discord and YouTube first")
@@ -156,8 +163,14 @@ func (a *app) action(w http.ResponseWriter, r *http.Request) (string, error) {
 			a.setMode(in.Live, time.Now())
 		}
 	case "/choose":
-		if err := a.choose(in.ID, in.Event); err != nil {
+		if in.Event != 0 && in.Connection != a.connection {
+			return "", errors.New("the YouTube connection changed. Reopen this clip to confirm sharing")
+		}
+		if err := a.choose(in.ID, in.Event, in.Cut, in.Title); err != nil {
 			return "", err
+		}
+		if in.Event == 0 {
+			a.clearSkipped()
 		}
 	default:
 		return "", errors.New("unknown action")
@@ -176,14 +189,21 @@ func (a *app) callback(w http.ResponseWriter, r *http.Request) {
 	pending := a.login
 	a.login = login{}
 	code := r.URL.Query().Get("code")
-	if code != "" {
-		google, err := pending.finish(r.Context(), code)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusBadGateway)
-			return
-		}
-		a.Google = google
-		a.persist()
+	if code == "" {
+		http.Redirect(w, r, "/?youtube=cancelled", http.StatusSeeOther)
+		return
 	}
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	if !a.canSwitch() {
+		http.Error(w, "An upload was queued during sign-in. Your connection is unchanged. Return to GForce after the upload finishes.", http.StatusConflict)
+		return
+	}
+	google, err := pending.finish(r.Context(), code)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadGateway)
+		return
+	}
+	a.Google, a.connection = google, rand.Text()
+	a.restoreReviews(true)
+	a.persist()
+	http.Redirect(w, r, "/?youtube=connected", http.StatusSeeOther)
 }

@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/Kahuna517/gforce_clip_albion/internal/replay"
@@ -116,6 +117,32 @@ func TestResumeUpload(t *testing.T) {
 	id, err := upload(t.Context(), "https://www.googleapis.com/upload", "token", bytes.NewReader(source), size, true, func(n int64) { sent = n })
 	if err != nil || id != "test-video" || sent != 4194306 || calls != 3 {
 		t.Fatal(id, err, sent, calls)
+	}
+}
+
+func TestUploadChecksResumeInstructions(t *testing.T) {
+	for _, value := range []string{"bytes=0-1", "1", "bytes=3-5"} {
+		t.Run(value, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				start := time.Now()
+				mockHTTP(t, func(r *http.Request) *http.Response {
+					if r.Header.Get("Content-Range") == "bytes */5" {
+						res := response(308, "")
+						res.Header.Set("Range", value)
+						res.Header.Set("Retry-After", "4")
+						return res
+					}
+					if value != "bytes=0-1" || r.Header.Get("Content-Range") != "bytes 2-4/5" || time.Since(start) < 4*time.Second {
+						t.Error("sent bytes against resume instructions", r.Header.Get("Content-Range"), time.Since(start))
+					}
+					return response(201, `{"id":"done","status":{"privacyStatus":"unlisted","uploadStatus":"processed"}}`)
+				})
+				_, err := upload(t.Context(), "https://www.googleapis.com/upload", "token", strings.NewReader("abcde"), 5, true, func(int64) {})
+				if (err == nil) != (value == "bytes=0-1") {
+					t.Fatal("incorrect range handling", value, err)
+				}
+			})
+		})
 	}
 }
 

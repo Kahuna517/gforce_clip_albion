@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"net/http"
 	"regexp"
-	"slices"
 	"strconv"
 	"time"
 
@@ -37,7 +36,10 @@ type message struct {
 		ID  string
 		Bot bool
 	}
-	Embeds []struct{ URL string }
+	Embeds []struct {
+		URL   string
+		Image struct{ URL string }
+	}
 }
 
 func (m message) eventIDs() []int64 {
@@ -81,7 +83,7 @@ func (s *settings) check(ctx context.Context) error {
 		return err
 	}
 	ids := m.eventIDs()
-	if !m.Author.Bot || len(ids) != 1 {
+	if m.ID != link[3] || !m.Author.Bot || m.Author.ID == "" || len(ids) != 1 {
 		return errors.New("no single EU KillBoard event found in that bot message. Check the message link and enable Message Content Intent")
 	}
 	e, err := albionEvent(ctx, ids[0])
@@ -102,7 +104,7 @@ func albionEvent(ctx context.Context, id int64) (replay.Event, error) {
 	if _, err := send(req, &e); err != nil {
 		return e, fmt.Errorf("Albion event %d: %w", id, err)
 	}
-	if e.EventID != id || e.TimeStamp.IsZero() || e.Killer.Name == "" || e.Victim.Name == "" {
+	if e.EventID != id || e.TimeStamp.IsZero() || e.Type == "" || e.Killer.Name == "" || e.Victim.Name == "" {
 		return e, fmt.Errorf("Albion event %d is incomplete", id)
 	}
 	return e, nil
@@ -117,6 +119,9 @@ func (s settings) botMessages(ctx context.Context, since time.Time) ([]message, 
 			return nil, err
 		}
 		for _, m := range messages {
+			if m.Timestamp.IsZero() {
+				return nil, errors.New("Discord returned an incomplete message history")
+			}
 			if m.Timestamp.Before(since) {
 				return posts, nil
 			}
@@ -142,23 +147,27 @@ func (s settings) kills(ctx context.Context, since time.Time, cache map[int64]re
 		if m.Author.ID != s.Author {
 			continue
 		}
-		for _, id := range m.eventIDs() {
-			if seen[id] {
-				continue
-			}
-			seen[id] = true
-			e, ok := cache[id]
-			if !ok {
-				e, err = albionEvent(ctx, id)
-				if err != nil {
-					return nil, err
-				}
-				cache[id] = e
-			}
-			if k, ok := e.ForPlayer(s.Player, m.ID); ok {
-				kills = append(kills, k)
+		ids := m.eventIDs()
+		if len(ids) != 1 || seen[ids[0]] {
+			continue
+		}
+		id := ids[0]
+		seen[id] = true
+		e, cached := cache[id]
+		if !cached {
+			e, err = albionEvent(ctx, id)
+			if err != nil {
+				return nil, err
 			}
 		}
+		if k, ok := e.ForPlayer(s.Player, m.ID); ok {
+			if !cached && !k.Time.Before(since) {
+				e.CardSilver = cardSilver(ctx, m, id, e.TotalVictimKillFame)
+				k.Silver = e.CardSilver
+			}
+			kills = append(kills, k)
+		}
+		cache[id] = e
 	}
 	return kills, nil
 }
@@ -168,7 +177,8 @@ func (s settings) verify(ctx context.Context, k replay.Kill) error {
 	if err := s.discord(ctx, "/"+k.Message, nil, &m); err != nil {
 		return err
 	}
-	if m.ID != k.Message || !m.Author.Bot || m.Author.ID != s.Author || !slices.Contains(m.eventIDs(), k.ID) {
+	ids := m.eventIDs()
+	if m.ID != k.Message || !m.Author.Bot || m.Author.ID != s.Author || len(ids) != 1 || ids[0] != k.ID {
 		return errors.New("the original KillBoard post has changed")
 	}
 	return nil

@@ -43,7 +43,7 @@ func request(a *app, method, path string, body any) *httptest.ResponseRecorder {
 	return w
 }
 
-func TestWorkflowWithInterruptedDiscordReply(t *testing.T) {
+func TestWorkflowWithReplyPermissionFailure(t *testing.T) {
 	dir := t.TempDir()
 	var stored []byte
 	a := &app{cache: make(map[int64]replay.Event), saveState: func(s *state) error {
@@ -102,7 +102,7 @@ func TestWorkflowWithInterruptedDiscordReply(t *testing.T) {
 			}
 			replies++
 			if replies == 1 {
-				return response(503, "")
+				return response(403, "")
 			}
 			return response(200, `{"id":"9999"}`)
 		default:
@@ -135,6 +135,13 @@ func TestWorkflowWithInterruptedDiscordReply(t *testing.T) {
 	movie(t, dir, "new.DVR.mp4")
 	a.scan(endTime.Add(time.Minute))
 	a.poll(t.Context(), endTime.Add(settle))
+	a.publishNext(t.Context())
+	if len(a.Clips) != 2 || a.Clips[1].Phase != "choose" || starts != 0 || uploads != 0 || replies != 0 {
+		t.Fatal("a single match bypassed review")
+	}
+	if r := request(a, "POST", "/choose", map[string]any{"id": a.Clips[1].ID, "event": 475299809, "cut": cut{0, 20000}, "title": a.Clips[1].Kills[0].Title}); r.Code != 200 {
+		t.Fatal(r.Body)
+	}
 	a.publishNext(t.Context())
 	if len(a.Clips) != 2 || a.Clips[1].Phase != "failed" || a.Clips[1].Video != "abc123xyz00" {
 		t.Fatal("failed reply state", a.Clips)
@@ -187,6 +194,7 @@ func TestStopSharingInterruptsUpload(t *testing.T) {
 	a.scan(endTime.Add(time.Minute))
 	c := a.Clips[0]
 	c.Phase = "ready"
+	c.Cut = &cut{0, c.Duration.Milliseconds()}
 	c.Kills = []replay.Kill{{ID: 475299809, Message: "1234", Time: endTime.Add(-8 * time.Second)}}
 	c.Session = "https://www.googleapis.com/upload/resume"
 	started := make(chan struct{})
