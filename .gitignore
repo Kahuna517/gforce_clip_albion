@@ -1,4 +1,6 @@
 /dist/
+/capture/**/bin/
+/capture/**/obj/
 *.exe
 *.test
 *.out

@@ -1,0 +1,28 @@
+# GSpot future plan
+
+## Save Instant Replays automatically after kills and assists
+
+**Status on 22 December 2026** — GSpot uses Npcap and the [Statistics Analysis Tool parser](https://github.com/Triky313/AlbionOnline-StatisticsAnalysis/releases/tag/v10.1.0) for personal kills. Select **Test** to check detection without saving, then **Auto-save kills** to use the [NVIDIA app’s local capture command](https://github.com/NVIDIA/skills/blob/main/skills/nvidia-app/references/overlay-capture.md). Keep using the shortcut for assists. Optional auto-posting supports saved replays of kills, assists or both.
+
+### Before adding assist detection
+
+- Find an explicit, timely assist signal and check it against EU events. A nearby death or damage dealt alone is insufficient evidence of an assist. Keep game controls untouched.
+- Keep the reader limited to incoming Albion EU events on the local game’s UDP ports. Recheck [Albion's current rules](https://albiononline.com/terms_and_conditions) before considering new data sources.
+- Test locally with the event time, character, victim, role and event ID when available. Compare the detected events with actual fights before triggering any saves.
+
+### Replay flow
+
+1. On a personal kill, wait for the **Time to loot after a kill** delay (1–30 seconds, initially 15) and ask NVIDIA to save the buffered replay. Keep the chosen delay with the replay for the suggested cut.
+2. Ignore duplicate death events. Group rapid kills and check whether a completed MP4 covers the fight. Show a warning if it does not. Use EU event times for individual markers at review.
+3. Let the existing folder watcher match the MP4 against Albion EU and the selected Discord channel's KillBoard card. Keep the channel's loot filter. Unmatched clips stay local.
+4. Default to review with a suggested cut and editable title. If the player enabled auto-posting for this event type before the recording was saved, a single clear match can publish the full replay using the generated title. Apply the global Discord reply or thread setting to both flows.
+
+### Live check
+
+The reader decoded live Albion EU events and linked Kahuna on zone entry. Restocker recorded the masked killer name `PA` in the Cerber18 fight. The reader matches the zone ID to the killer ID for masked names. Synthetic events verified masked kills, switched characters and stale IDs. Tests with simulated NVIDIA responses verified save timing, duplicate suppression and review. A real kill followed by a live NVIDIA save still needs verification.
+
+In Preview, compare a solo kill, an assist, an unrelated nearby death, repeated notifications and a rapid multi-kill against the resulting clips. Check that the fights and aftermath are visible, duplicates are suppressed, and no uploads or Discord replies occur. Also test with Instant Replay turned off.
+
+## Future fight explanations
+
+Spell tracking is deferred. The checked Restocker build did not have a saved timeline of each side’s spells. For future captions, a useful record would include time, caster, target, ability and whether the record represents a cast or a hit. A hit alone cannot establish when a spell was cast. Restocker is unchanged.

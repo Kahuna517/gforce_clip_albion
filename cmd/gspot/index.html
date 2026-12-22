@@ -1,0 +1,1390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GSpot · Albion replays</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1014;--panel:#171a20;--border:#2c3039;--ink:#f4f6fb;--muted:#a3acbb;--mint:#74e4c2;--amber:#f9c476}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.53 "Segoe UI",sans-serif}
+header,main{max-width:1180px;margin:auto;padding:0 32px}
+header,.row,.actions{display:flex;align-items:center;gap:12px}
+header{height:92px;border-bottom:1px solid var(--border)}
+.brand{font-size:22px;letter-spacing:-.7px;font-weight:700}
+.region{color:var(--muted);border-left:1px solid #444956;padding-left:16px;margin-left:5px}
+.tag{margin-left:auto;background:#292f39;color:#c5cfdf;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.tag:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:8px;vertical-align:1px}
+.live{color:var(--mint);background:#18332e}
+#language{display:flex;padding:3px;border:1px solid var(--border);border-radius:8px;gap:2px}
+#language button{padding:4px 9px;border:0;border-radius:5px;font-size:12px;background:transparent;color:var(--muted)}
+#language [aria-pressed=true]{color:var(--ink);background:#303641}
+main{padding-top:36px;padding-bottom:48px;display:grid;grid-template-columns:minmax(0,1.66fr) minmax(340px,1fr);gap:30px}
+h1,h2,h3,p{margin:0}
+h1{font-size:29px;letter-spacing:-.8px;font-weight:650}
+h2{font-size:17px;font-weight:600}
+h3{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+p{color:var(--muted);margin:5px 0 0}
+a{color:var(--mint);text-underline-offset:3px}
+button,input{font:inherit;border:1px solid #373e48;border-radius:7px;color:inherit}
+button{background:#272c35;padding:9px 14px;cursor:pointer;font-size:13px;font-weight:600}
+button:hover:enabled{filter:brightness(1.13)}
+button:disabled{opacity:.52;cursor:default}
+.primary{background:var(--mint);color:#08231e;border-color:transparent}
+input{display:block;width:100%;margin-top:5px;background:#101217;padding:9px 10px;font-size:14px;font-weight:400}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+input::placeholder{color:#777f90}
+label{display:block;font-weight:600;color:#dee3ec;margin:16px 0 0;font-size:13px}
+aside,article,.empty{background:var(--panel);border:1px solid var(--border);border-radius:14px;align-self:start}
+section{min-width:0}
+aside>div,aside>details{padding:21px 23px}
+aside>*+*{border-top:1px solid var(--border)}
+summary{font-size:16px;font-weight:600;cursor:pointer}
+summary::marker{font-size:12px;color:var(--muted)}
+details[open] summary{margin-bottom:13px}
+aside p,.small,small{font-size:13px;overflow-wrap:anywhere}
+.small,small{color:var(--muted)}
+small{display:block;margin-top:5px}
+aside button{margin-top:16px}
+.textButton{border:0;background:transparent;color:var(--mint);padding:3px 4px;font-weight:500}
+aside .textButton{margin-top:9px}
+.wide{width:100%}
+.empty{margin-top:24px;padding:72px 28px;text-align:center;background:#13161b;border-style:dashed;border-color:#393f4a}
+.empty svg{width:230px;max-width:100%;margin-bottom:20px}
+.empty p{max-width:330px;margin:7px auto}
+#feed{margin-top:22px;display:grid;gap:13px}
+article{position:relative;padding:19px 21px}
+.row{justify-content:space-between;align-items:baseline}
+article .row{padding-right:28px;flex-wrap:wrap;row-gap:3px}
+.removeReplay{position:absolute;top:13px;right:10px;width:32px;height:32px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:var(--muted);font-size:21px;font-weight:400;line-height:1}
+.removeReplay:hover:enabled,.removeReplay:focus-visible{background:#2c333d;color:var(--ink)}
+.row>span{white-space:nowrap;font-size:12px;font-weight:600;color:var(--mint)}
+.amber,.row>.amber{color:var(--amber)}
+.actions{flex-wrap:wrap;margin-top:14px}
+.actions a{font-size:13px}
+.kill{border-top:1px solid var(--border);padding-top:13px;margin-top:13px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.kill a{color:var(--ink);font-weight:600;text-decoration:none}
+.kill a:hover{text-decoration:underline}
+.error{color:#ffb7ab;background:#361f22;border:1px solid #673439;border-radius:8px;padding:12px 14px;margin-top:16px;overflow-wrap:anywhere}
+#verified,#account,#notice{color:var(--mint)}
+#captureModes,#hostChoices{display:flex;gap:4px;padding:4px;margin:12px 0 8px;background:#101217;border:1px solid var(--border);border-radius:10px}
+#captureModes button,#hostChoices button{margin:0;flex:1 1 auto;padding:7px 8px;background:transparent;border-color:transparent;color:var(--muted)}
+#captureModes button[aria-pressed=true],#hostChoices button[aria-pressed=true]{color:var(--ink);background:#303641}
+#captureModes button[aria-pressed=true]:not(#captureOff){color:var(--mint);background:#18332e}
+#captureModes button:hover:enabled,#hostChoices button:hover:enabled{color:var(--ink)}
+#hostChoices button{flex:1}
+#hostChoices,#cloudForm{max-width:475px}
+#cloudForm label{margin-top:11px}
+#cloudForm input{margin-top:3px}
+#cloudForm small{margin-top:8px}
+#dashboard #googleSteps,#dashboard #guideSignIn,#dashboard #cloudSteps{display:none}
+#hostWait,#hostNotice{color:var(--amber)}
+#delayControl{margin:16px 0 10px}
+#delayControl label{margin:0;font-size:14px}
+#delayControl output{font-size:14px;font-weight:600;min-width:50px;text-align:center;padding:2px 9px;color:var(--mint);background:#18332e;border-radius:6px;font-variant-numeric:tabular-nums}
+.delayTrack{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:4px 0;white-space:nowrap}
+#postKillSeconds{accent-color:var(--mint);height:26px;margin:0;padding:0;min-width:0;cursor:pointer;background:transparent;border:0}
+#postKillSeconds:disabled{cursor:default}
+#delayEstimate{margin:0}
+#captureState{font-weight:600;color:var(--mint)}
+#captureDetail{overflow-wrap:anywhere}
+#captureError{margin-top:9px}
+#verified:empty{display:none}
+details[open] #verified{margin-top:5px}
+body:has(dialog[open]){overflow:hidden}
+dialog{padding:0;background:var(--panel);color:var(--ink);border:1px solid #383f4a;border-radius:16px;width:min(890px,96vw);max-width:96vw;max-height:96dvh;box-shadow:0 20px 70px #0009}
+dialog::backdrop{background:#05070ad9}
+#removeDialog{width:min(418px,92vw);padding:22px}
+#removeDialog h2{font-size:20px}
+#removeFile{overflow-wrap:anywhere;margin-top:8px;font-weight:600;color:var(--ink)}
+#removeMessage,#removeChoices,#confirmDelete{margin-top:16px}
+#removeMessage{font-size:13px}
+#removeDialog .wide{padding:11px}
+#askDelete{margin-top:9px;color:#ffb7ab;border-color:#644047;background:#2c2025}
+#confirmDelete{background:#f79483;color:#29100e;border-color:transparent}
+#cancelRemove{background:transparent;border:0;color:var(--muted);margin:8px 0 -7px}
+.viewerHead,.viewerFoot,.tools,.bounds{display:flex;align-items:center;gap:14px;justify-content:space-between}
+.viewerHead,.viewerFoot{padding:14px 22px}
+.viewerHead h2{overflow-wrap:anywhere}
+.viewerHead small{margin:1px 0 0}
+#closeVideo{font-size:21px;line-height:1;padding:7px 10px;background:transparent;border:0}
+#video{display:block;width:100%;max-height:max(210px,calc(96dvh - 325px));aspect-ratio:16/9;background:#000;object-fit:contain}
+#editor{padding:13px 22px 18px;font-variant-numeric:tabular-nums}
+.tools{gap:10px;flex-wrap:wrap}
+.tools button{font-size:13px}
+#jump{margin-right:auto;color:var(--amber);display:flex;align-items:center;gap:8px}
+#jump:before{content:"";width:8px;height:8px;background:currentColor;transform:rotate(45deg)}
+.timeline{position:relative;height:38px;margin:6px 10px 10px;display:flex;align-items:center;cursor:pointer}
+.rail,.segment{position:absolute;height:8px;border-radius:5px}
+.rail{inset-inline:0;background:#383f4b}
+.segment{background:var(--mint);left:var(--start);right:calc(100% - var(--end))}
+.timeline i{position:absolute;width:2px;height:26px;transform:translateX(-1px);background:white;pointer-events:none}
+#marker{background:var(--amber);height:18px}
+#marker:before{content:"";position:absolute;top:-3px;left:-3px;background:inherit;width:8px;height:8px;transform:rotate(45deg)}
+.timeline input{appearance:none;position:absolute;left:-10px;width:calc(100% + 20px);height:36px;margin:0;padding:0;border:0;background:transparent;pointer-events:none}
+.timeline input::-webkit-slider-thumb{appearance:none;pointer-events:auto;background:var(--mint);border:2px solid #10312b;border-radius:5px;width:20px;height:30px;cursor:ew-resize}
+.timeline input::-moz-range-thumb{pointer-events:auto;background:var(--mint);border:2px solid #10312b;border-radius:5px;width:16px;height:26px;cursor:ew-resize}
+.timeline input:focus-visible{z-index:2}
+.bounds>div{display:flex;gap:10px;align-items:center}
+.bounds button{padding:7px 10px}
+.bounds output{font-size:16px;font-weight:600;white-space:nowrap}
+#length{color:var(--mint)}
+.viewerFoot{border-top:1px solid var(--border)}
+.viewerFoot p{font-size:13px;margin:0;flex:1}
+#sharing label{display:flex;align-items:center;gap:8px;cursor:pointer;width:fit-content}
+#sharing input{width:16px;height:16px;accent-color:var(--mint);margin:0;padding:0;cursor:pointer}
+#sharing label:has(input:disabled){opacity:.6;cursor:default}
+#sharing input:disabled{cursor:default}
+#automatic{border-top:1px solid var(--border);margin-top:16px}
+#autoRoles{display:flex;gap:20px;margin:10px 0 7px 24px;flex-wrap:wrap}
+#autoRoles label{margin:0;font-weight:400}
+#autoHint{margin-left:24px}
+#sharing small{line-height:1.45}
+#share{min-width:132px}
+#videoIssue{margin:0 22px 14px}
+#outside{margin-top:14px}
+#titleBox{margin-top:14px}
+#titleBox label{display:flex;justify-content:space-between;margin:0}
+#titleCount{color:var(--muted);font-weight:400}
+#uploadTitle{padding:7px 10px}
+#uploadTitle[aria-invalid=true]{border-color:var(--amber)}
+#titleBox small{margin-top:4px}
+dialog:has(#titleBox:not([hidden])) video{max-height:max(210px,calc(96dvh - 425px))}
+[hidden]{display:none!important}
+@media(max-width:720px){.viewerHead,.viewerFoot,#editor{padding:12px}.bounds,.tools{gap:6px}.bounds>div{flex-direction:column;gap:4px}.bounds button{font-size:12px;padding:7px}.tools button{font-size:12px}.viewerFoot{align-items:stretch;flex-direction:column;gap:8px}#video{max-height:44dvh}.viewerHead h2{font-size:15px}}
+@media(max-width:800px){header,main{padding-left:18px;padding-right:18px}header{height:72px}main{grid-template-columns:1fr;padding-top:20px;gap:18px}aside{grid-row:1}.empty{padding:40px 20px}.region{display:none}.row{flex-wrap:wrap}aside>div,aside>details{padding:18px}}
+@media(max-width:440px){header{gap:7px;padding:0 12px}.brand{font-size:19px}.tag{padding:5px 8px}#language button{padding:4px 6px}.actions{flex-wrap:wrap}.row{align-items:flex-start}}
+@media(max-width:360px){header{flex-wrap:wrap;height:auto;padding-block:12px}#autoRoles{gap:10px}}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+#guideToggle{display:flex;align-items:center;gap:7px;background:transparent;color:var(--muted);padding:7px 10px}
+#guideToggle:hover:enabled{color:var(--ink);background:var(--panel)}
+#wizard{max-width:1050px;grid-template-columns:212px minmax(0,1fr);gap:30px}
+#guideNav{display:flex;flex-direction:column;gap:6px;align-self:start;padding:14px 0}
+#guideNav button{display:flex;align-items:center;gap:12px;padding:10px 12px;color:var(--muted);background:transparent;border:0;text-align:left;font-size:14px;line-height:1.35}
+#guideNav b{display:grid;place-items:center;flex:none;width:26px;height:26px;font-size:12px;border:1px solid #444d5c;border-radius:50%}
+#guideNav button:hover:enabled{color:var(--ink);background:var(--panel)}
+#guideNav [aria-current=step]{background:#18332e;color:var(--mint)}
+#guideNav [aria-current=step] b{color:#08231e;background:var(--mint);border-color:var(--mint)}
+#guideNav button[aria-current=step]:disabled{opacity:1}
+#guideCard{align-self:start;background:var(--panel);border:1px solid var(--border);border-radius:16px;min-width:0}
+#guideBody{padding:27px 32px 28px}
+#guideProgress,.guideOK{color:var(--mint);font-size:13px;font-weight:600}
+#guideCard h1{font-size:26px;line-height:1.25;margin:9px 0 11px;outline:none}
+#guideCard p{overflow-wrap:anywhere}
+#guideCard a{font-weight:600;text-underline-offset:3px}
+#guideCard a:hover{color:var(--ink)}
+#guideCard ol{margin:18px 0 0;padding-left:22px;color:#cbd2de}
+#guideCard li{padding-left:6px;margin:10px 0;overflow-wrap:anywhere}
+#guideCard li::marker{font-weight:600;color:var(--mint)}
+#guideCard strong{color:var(--ink);font-weight:600}
+#guideCard summary{font-size:14px;color:var(--ink)}
+#guideCard details{border-top:1px solid var(--border);margin-top:16px;padding-top:14px}
+#guideCard details p{font-size:13px}
+#guideCard code{font-size:12px;color:#d9e2ed;overflow-wrap:anywhere}
+#guideFoot,.guideSplit{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#guideFoot{border-top:1px solid var(--border);padding:17px 32px}
+#guideNext{margin-left:auto;min-width:125px}
+#guideFoot button{padding:10px 18px;font-size:14px}
+#languageChoices{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:21px 0}
+#languageChoices button{display:flex;align-items:center;gap:12px;text-align:left;padding:17px;background:#12151a;color:#cbd2de;font-size:16px;border-radius:10px}
+#languageChoices button[aria-pressed=true]{color:var(--mint);border-color:var(--mint);background:#18332e}
+#languageChoices b{display:grid;place-items:center;width:34px;height:32px;background:#262c36;font-size:13px;border-radius:6px}
+#languageChoices button[aria-pressed=true] b{background:#275448}
+#languageChoices button[aria-pressed=true]:after{content:"";width:12px;height:6px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg);margin:0 2px 4px auto}
+#checkList{margin:15px 0 12px}
+#checkList>div{padding:12px 0;border-bottom:1px solid var(--border);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 14px;align-items:center}
+#checkList small{margin:0}
+#checkList output{font-size:13px;font-weight:600;color:var(--muted);text-align:right}
+#checkList [data-ok=true]{color:var(--mint)}
+#checkList [data-ok=false]{color:var(--amber)}
+#guideCard .guideNote{font-size:13px;border-left:3px solid #43685e;padding-left:12px;margin:17px 0 0}
+#guideCard #guideVerified{margin:14px 0}
+#guideCard #settings{margin-top:17px;border-top:1px solid var(--border)}
+#guideCard #settings input:disabled{opacity:1;color:#cbd2de}
+#guideCard #settings small{margin-top:6px}
+#guideCard #discordFields small:last-child,#guideCard #save,#guideCard #youtubeGuide,#guideCard #youtubePanel h2,#guideCard #googleHint{display:none}
+#guideCard #capturePanel,#guideCard #youtubePanel,#guideCard #sharing{border-top:1px solid var(--border);margin-top:19px;padding-top:18px}
+#guideCard #capturePanel p,#guideCard #youtubePanel p,#guideCard #sharing p{font-size:13px}
+#guideCard #captureModes,#guideCard #delayControl{max-width:475px}
+#guideCard .wide{width:auto;margin:12px 12px 0 0}
+#guideCard #connect:not(.textButton){color:#08231e;background:var(--mint);border-color:transparent}
+#guideCard #capturePanel h2{font-size:16px}
+#guideCard #guideChecksNote{margin:0;flex:1}
+#guideCard #notice{margin:0 0 9px}
+@media(max-width:800px){
+  #wizard{grid-template-columns:minmax(0,1fr);gap:16px;max-width:720px}
+  #guideNav{flex-direction:row;justify-content:space-between;padding:0;gap:2px}
+  #guideNav button{padding:6px;justify-content:center;flex:1}
+  #guideNav span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #guideBody{padding:22px}
+  #guideFoot{padding:15px 22px}
+}
+@media(max-width:565px){
+  #guideToggle span{display:none}
+  #guideToggle{padding:7px}
+  #languageChoices{grid-template-columns:1fr;gap:9px}
+  #languageChoices button{padding:12px}
+  #guideCard h1{font-size:23px}
+  #guideBody{padding:17px}
+  #guideFoot{padding:14px 17px;gap:8px}
+  #guideFoot button{min-width:0;max-width:100%;padding:9px 12px;font-size:13px}
+  #guideCard .wide{width:100%;margin-right:0}
+  #checkList>div{grid-template-columns:1fr;gap:4px}
+  #checkList output{text-align:left}
+  #guideCard #guideChecksNote{flex-basis:100%}
+}
+</style>
+</head>
+<body>
+<header>
+<svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M29 5H12a8 8 0 0 0-8 8v10a8 8 0 0 0 8 8h12a8 8 0 0 0 8-8v-7" stroke="#74e4c2" stroke-width="3.5" stroke-linecap="round"/><path d="m14 11 11 7-11 7Z" fill="#74e4c2"/><circle cx="31" cy="5" r="4" fill="#74e4c2"/></svg>
+<span class="brand">GSpot</span><span class="region">Albion Online · EU</span>
+<span id="mode" class="tag">Preview</span>
+<button id="guideToggle" disabled>
+  <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M7.8 7.4a2.25 2.25 0 1 1 3.5 2c-1 .65-1.3.8-1.3 2M10 14h.01"/></svg>
+  <span>Setup guide</span>
+</button>
+<div id="language" role="group" aria-label="Language">
+  <button data-language="en" lang="en" aria-label="English" aria-pressed="true" disabled>EN</button>
+  <button data-language="ru" lang="ru" aria-label="Русский" aria-pressed="false" disabled>RU</button>
+</div>
+</header>
+<main id="dashboard">
+<section>
+<h1 data-ru="Очередь повторов">Replay queue</h1>
+<p id="info">Connect Discord to check new replays here.</p>
+<div class="error" id="warning" role="alert" hidden></div>
+<div class="empty" id="empty">
+<svg viewBox="0 0 240 88" aria-hidden="true" fill="none">
+<path d="M2 44h236" stroke="#313943" stroke-dasharray="3 5"/>
+<path d="M14 39v10m9-14v18m9-26v34m9-22v10m9-16v22m9-35v48m9-42v36m9-30v24m86-26v28m9-39v50m9-43v36m9-29v22m9-17v12m9-21v30m9-23v16m9-13v10" stroke="#37474d" stroke-linecap="round" stroke-width="4"/>
+<circle cx="120" cy="44" r="33" fill="#18332e" stroke="#346257"/><path d="M113 31 133 44 113 57Z" fill="#74e4c2"/>
+</svg>
+<h2 data-ru="Новых повторов нет">No new replays</h2>
+<p id="hint">Only MP4s saved after setup appear here. Your existing recordings stay untouched.</p>
+</div>
+<div id="feed"></div>
+</section>
+<aside>
+<details id="setup" open>
+<summary><span data-ru="Папка с повторами и Discord">Replay folder &amp; Discord</span><small id="verified"></small></summary>
+<form id="settings">
+<fieldset id="replayFields">
+<label><span data-ru="Папка с записями Albion">Albion recording folder</span><input id="folder" required placeholder="D:\Videos\Albion Online" autocomplete="off"></label>
+<small data-ru="Выберите отдельную папку. GSpot проверяет все новые MP4 в ней.">Use a dedicated folder. Every new MP4 here is eligible.</small>
+<label><span data-ru="Имя персонажа">Character name</span><input id="player" required autocomplete="off"></label>
+</fieldset>
+<fieldset id="discordFields">
+<label><span data-ru="Ссылка на сообщение KillBoard">KillBoard message link</span><input id="example" type="url" required placeholder="https://discord.com/channels/…" autocomplete="off"></label>
+<small data-ru="В канале убийств нажмите правой кнопкой на карточку KillBoard#1 и скопируйте ссылку на сообщение.">Right-click a KillBoard#1 card in your kills channel and select Copy Message Link.</small>
+<label><span data-ru="Токен бота Discord">Discord bot token</span><input id="token" type="password" placeholder="Paste your bot token" autocomplete="off"></label>
+<small><span data-ru="Используйте отдельного бота с включённым Message Content Intent.">Use a separate bot with Message Content Intent enabled.</span> <a data-ru="Портал разработчиков Discord" href="https://discord.com/developers/applications" target="_blank" rel="noreferrer">Discord developer portal</a></small>
+</fieldset>
+<button class="wide" id="save">Check Discord &amp; watch folder</button>
+</form>
+</details>
+<div id="capturePanel">
+<h2>NVIDIA Instant Replay</h2>
+<p id="captureSource">Detect your kills from incoming Albion EU packets using Npcap. Your usual shortcut still works.</p>
+<div id="captureModes" role="group" aria-label="Kill capture">
+  <button id="captureOff" data-ru="Выкл." data-mode="" aria-pressed="true" disabled>Off</button>
+  <button id="captureTest" data-ru="Тест" data-mode="test" aria-pressed="false" disabled>Test</button>
+  <button id="captureAuto" data-ru="Автозапись убийств" data-mode="auto" aria-pressed="false" disabled>Auto-save kills</button>
+</div>
+<div id="delayControl" hidden>
+  <div class="row">
+    <label data-ru="Время на сбор добычи после убийства" for="postKillSeconds">Time to loot after a kill</label>
+    <output for="postKillSeconds" id="delayValue"></output>
+  </div>
+  <div class="delayTrack">
+    <span aria-hidden="true" data-ru="1 с">1s</span>
+    <input id="postKillSeconds" type="range" min="1" step="1" aria-describedby="delayEstimate" disabled>
+    <span id="delayMax" aria-hidden="true"></span>
+  </div>
+  <small id="delayEstimate"></small>
+</div>
+<small id="captureHint">Test detects kills without saving. Auto-save keeps a local replay after a kill.</small>
+<div role="status">
+  <p id="captureState" hidden></p>
+  <small id="captureIdentity" hidden></small>
+  <small id="captureDetail" hidden></small>
+</div>
+<div class="error" id="captureError" role="alert" hidden></div>
+</div>
+<div id="youtubePanel">
+<h2 data-ru="Видеосервис">Video hosting</h2>
+<p id="account" role="status"></p>
+<div id="hostChoices" role="group" aria-label="Video hosting">
+  <button data-host="youtube" aria-pressed="true" aria-controls="googleAccount">YouTube</button>
+  <button data-host="cloudinary" aria-pressed="false" aria-controls="cloudAccount">Cloudinary</button>
+</div>
+<small id="hostWait" hidden data-ru="Перед сменой сервиса дождитесь окончания загрузок или отмените повторные попытки.">Wait for uploads to finish or skip pending retries before switching.</small>
+<small id="hostNotice" hidden data-ru="При смене аккаунта автопубликация отключится.">Changing accounts turns off auto-post.</small>
+<div id="googleAccount">
+<p id="notice" role="status" hidden></p>
+<p id="googleHint"><span data-ru="Для входа выберите JSON-файл">Select your</span> <a data-ru="приложения Google для ПК" href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noreferrer">Google Desktop app</a><span data-ru=". Для просмотра повторов вход не нужен."> JSON file to sign in. You can preview matches without it.</span></p>
+<p id="switchHint" hidden>Confirm the destination channel in Google. GSpot only asks for upload access.</p>
+<input id="file" type="file" accept=".json" hidden>
+<button id="useYoutube" class="primary wide" hidden data-ru="Использовать YouTube">Use YouTube</button>
+<button id="switch" data-ru="Сменить канал" class="wide" hidden>Switch channel</button>
+<button id="connect" class="wide">Connect YouTube</button>
+</div>
+<div id="cloudAccount" hidden>
+  <p data-ru="GSpot использует плеер Discord. Любой, у кого есть ссылка на MP4, сможет посмотреть и скачать видео. Повторы свыше 100 МБ останутся на проверке.">GSpot uses Discord’s video player. Anyone with the public MP4 link can watch and download the replay. Replays over 100 MB stay in review.</p>
+  <details id="cloudSteps" open>
+    <summary data-ru="Как настроить Cloudinary">How to set up Cloudinary</summary>
+    <ol>
+      <li><a href="https://cloudinary.com/users/register_free" target="_blank" rel="noreferrer" data-ru="Создайте бесплатный аккаунт ↗">Create a free account ↗</a><span data-ru=" или войдите в Cloudinary. Скопируйте Cloud name с главной панели."> or sign in to Cloudinary. Copy the Cloud name from your dashboard.</span></li>
+      <li data-ru="Откройте Settings → API Keys. Скопируйте API key и API secret из одной строки. При необходимости создайте отдельную пару ключей.">Open Settings → API Keys. Copy the API key and API secret from the same row. You can generate a separate key pair here.</li>
+      <li data-ru="Введите данные ниже и подключите Cloudinary. Проверка не загружает видео. После первой публикации запустите видео в Discord и проверьте файл в Media Library.">Enter the details below and connect Cloudinary. The check uploads no video. After your first share, play the video in Discord and check the file in Media Library.</li>
+    </ol>
+  </details>
+  <button id="useCloud" class="primary wide" hidden></button>
+  <button id="changeCloud" class="wide" hidden></button>
+  <form id="cloudForm" method="post" autocomplete="off">
+    <p><a href="https://cloudinary.com/users/register_free" target="_blank" rel="noreferrer" data-ru="Регистрация ↗">Create account ↗</a> · <a href="https://console.cloudinary.com/app/settings/api-keys" target="_blank" rel="noreferrer" data-ru="Открыть API Keys ↗">Open API Keys ↗</a></p>
+    <label>Cloud name<input id="cloudName" required spellcheck="false" autocapitalize="off" autocomplete="off"></label>
+    <label>API key<input id="cloudKey" required type="password" autocomplete="off"></label>
+    <label>API secret<input id="cloudSecret" required type="password" autocomplete="new-password"></label>
+    <small data-ru="Ключи хранятся на этом ПК под защитой Windows. Проверка аккаунта не загружает видео. Не отправляйте API secret другим людям.">Windows protects the saved keys on this PC. Verification uploads no video. Keep your API secret private.</small>
+    <button id="connectCloud" class="primary wide">Connect &amp; use Cloudinary</button>
+  </form>
+</div>
+<div class="error" id="hostIssue" role="alert" hidden></div>
+<button id="youtubeGuide" class="textButton wide">Video setup guide</button>
+</div>
+<div id="sharing">
+<h2 data-ru="Публикация">Sharing</h2>
+<p id="privacy"></p>
+<label id="threadOption"><input type="checkbox" id="postAsThread" aria-describedby="threadHint" disabled><span data-ru="Публиковать в ветке">Post as a thread</span></label>
+<small id="threadHint" role="status"></small>
+<div id="automatic">
+  <label><input type="checkbox" id="autoPost" aria-describedby="autoHint" disabled><span data-ru="Автопубликация без проверки">Auto-post without review</span></label>
+  <div id="autoRoles" role="group" aria-label="Auto-post events">
+    <label><input type="checkbox" id="autoKills" disabled><span data-ru="Убийства">Kills</span></label>
+    <label><input type="checkbox" id="autoAssists" disabled><span data-ru="Ассисты">Assists</span></label>
+  </div>
+  <small id="autoHint" role="status"></small>
+</div>
+<button id="toggle" class="primary wide" disabled>Enable sharing</button>
+<button id="alerts" data-ru="Уведомлять о клипах для проверки" class="wide" hidden>Notify me when a clip is ready</button>
+<div class="error" id="issue" role="alert" hidden></div>
+</div>
+</aside>
+</main>
+<main id="wizard" hidden>
+<nav id="guideNav" aria-label="Setup guide">
+  <button><b aria-hidden="true">1</b><span data-ru="Язык">Language</span></button>
+  <button><b aria-hidden="true">2</b><span data-ru="Проверка ПК">PC check</span></button>
+  <button><b aria-hidden="true">3</b><span data-ru="Персонаж и папка">Player &amp; folder</span></button>
+  <button><b aria-hidden="true">4</b><span>Discord</span></button>
+  <button><b aria-hidden="true">5</b><span data-ru="Запись повторов">Replay capture</span></button>
+  <button><b aria-hidden="true">6</b><span data-ru="Видеосервис">Video sharing</span></button>
+</nav>
+<section id="guideCard">
+<div id="guideBody">
+  <div id="guideProgress"></div>
+  <section class="guidePage" hidden>
+    <h1 tabindex="-1" data-ru="Настройка GSpot">Set up GSpot</h1>
+    <p data-ru="Выберите язык панели, уведомлений и меню в трее Windows.">Choose a language for the dashboard, notifications and Windows tray menu.</p>
+    <div id="languageChoices">
+      <button lang="en" aria-pressed="false"><b aria-hidden="true">EN</b>English</button>
+      <button lang="ru" aria-pressed="false"><b aria-hidden="true">RU</b>Русский</button>
+    </div>
+    <p data-ru="Вам понадобятся имя персонажа Albion EU, папка для повторов и доступ к каналу Discord с карточками KillBoard#1. Для добавления бота могут потребоваться права администратора сервера.">Have your Albion EU character name, replay folder and Discord channel with KillBoard#1 posts ready. You may need a server admin to add your bot.</p>
+    <p class="guideNote" data-ru="Новый профиль начинает работу в режиме просмотра. Записи остаются на ПК. Автозапись и публикация видео включаются отдельно.">New profiles start in Preview. Replays stay on your PC. Automatic capture and video sharing are separate choices.</p>
+  </section>
+  <section class="guidePage" hidden>
+    <h1 tabindex="-1" data-ru="Проверка ПК">Check your PC</h1>
+    <p data-ru="GSpot проверяет программы и запрашивает состояние повтора у NVIDIA. Проверка не устанавливает программы, не записывает игру и не читает пакеты.">GSpot checks installed software and asks NVIDIA for the replay status. This check installs nothing, records no video and reads no game packets.</p>
+    <div id="checkList" aria-live="polite">
+      <div>
+        <div><a href="https://www.nvidia.com/en-us/software/nvidia-app/" target="_blank" rel="noreferrer">NVIDIA App ↗</a><small data-ru="Для автосохранения включите оверлей, мгновенный повтор и локальный доступ. Инструкции на шаге 5.">For auto-save, enable the overlay, Instant Replay and local access. See step 5.</small></div>
+        <output id="checkReplay"></output>
+      </div>
+      <div>
+        <div><strong data-ru="Модуль записи GSpot">GSpot capture reader</strong><small data-ru="Для определения убийств распакуйте весь ZIP. Папка capture должна быть рядом с GSpot.exe.">For kill detection, extract the entire ZIP. Keep the capture folder beside GSpot.exe.</small></div>
+        <output id="checkReader"></output>
+      </div>
+      <div>
+        <div><a href="https://dotnet.microsoft.com/en-us/download/dotnet/10.0" target="_blank" rel="noreferrer">.NET Runtime 10 · Windows x64 ↗</a><small data-ru="Нужен для определения убийств. В разделе Run apps выберите .NET Runtime, Windows x64.">For kill detection, choose .NET Runtime under Run apps, then Windows x64.</small></div>
+        <output id="checkRuntime"></output>
+      </div>
+      <div>
+        <div><a href="https://npcap.com/#download" target="_blank" rel="noreferrer">Npcap ↗</a><small data-ru="Для определения убийств установите Npcap с параметром WinPcap API-compatible Mode.">For kill detection, install Npcap with WinPcap API-compatible Mode selected.</small></div>
+        <output id="checkNpcap"></output>
+      </div>
+      <div>
+        <div><a href="https://ffmpeg.org/download.html" target="_blank" rel="noreferrer">FFmpeg ↗</a><small data-ru="Только для обрезки. Для полных повторов не нужен.">Only needed for trimming. Full replays work without it.</small><small id="ffmpegSetup" hidden><span data-ru="Команда для установки в терминале Windows">Install in Windows Terminal with</span> <code>winget install --id Gyan.FFmpeg --exact</code></small></div>
+        <output id="checkFFmpeg"></output>
+      </div>
+    </div>
+    <div class="guideSplit"><small id="guideChecksNote" data-ru="Можно продолжить с повторами, сохранёнными вручную. После установки перезапустите GSpot и повторите проверку.">You can continue with manually saved replays. After installing software, restart GSpot and check again.</small><button id="checkAgain" data-ru="Проверить ещё раз">Check again</button></div>
+    <div id="checkError" class="error" role="alert" hidden></div>
+  </section>
+  <section class="guidePage" hidden>
+    <h1 tabindex="-1" data-ru="Персонаж и папка с повторами">Choose your player and replay folder</h1>
+    <ol>
+      <li data-ru="В NVIDIA App включите NVIDIA Overlay. В Albion EU нажмите Alt+Z, включите мгновенный повтор и сохраните один повтор вручную.">Enable NVIDIA Overlay in NVIDIA App. In Albion EU, press Alt+Z, turn on Instant Replay and save one replay manually.</li>
+      <li data-ru="Откройте папку с этим MP4 в Проводнике. Нажмите Alt+D, затем Ctrl+C и вставьте путь к папке ниже.">Open the folder containing that MP4 in File Explorer. Press Alt+D, then Ctrl+C and paste the folder path below.</li>
+      <li data-ru="Введите точное имя своего персонажа Albion EU. GSpot проверит доступ к папке. Существующие записи останутся без изменений.">Enter your exact Albion EU character name. GSpot will check that the folder is readable. Your existing recordings stay untouched.</li>
+    </ol>
+  </section>
+  <section class="guidePage" hidden>
+    <h1 tabindex="-1" data-ru="Подключение Discord">Connect the KillBoard channel</h1>
+    <p data-ru="GSpot сопоставляет повторы с карточками KillBoard#1 для Albion EU. Канал нужен и в режиме просмотра. При проверке GSpot только читает сообщения.">GSpot matches replays to KillBoard#1 cards for Albion EU. Even Preview needs this channel. Verification only reads the selected post.</p>
+    <ol>
+      <li><a href="https://discord.com/developers/applications" target="_blank" rel="noreferrer" data-ru="Откройте портал разработчиков Discord ↗">Open the Discord developer portal ↗</a><span data-ru=". Нажмите New Application и создайте отдельное приложение для GSpot.">. Choose New Application and create a separate app for GSpot.</span></li>
+      <li data-ru="На странице Bot включите Message Content Intent и сохраните изменения. Нажмите Reset Token у нового бота. Скопируйте токен в поле ниже. Никому его не отправляйте.">On Bot, enable Message Content Intent and save. Use Reset Token on the new bot and paste its token below. Keep it private.</li>
+      <li data-ru="В Installation выберите Guild Install. В Default Install Settings добавьте bot в Scopes. Сохраните изменения. Откройте Install Link и добавьте бота на сервер или попросите администратора сделать это.">In Installation, select Guild Install. Under Default Install Settings add the bot scope and save. Open the Install Link to add the bot to your server, or give that link to a server admin.</li>
+      <li data-ru="В канале с убийствами разрешите боту View Channel и Read Message History. Для публикации ссылок также нужны Send Messages и Embed Links. Для веток добавьте Create Public Threads и Send Messages in Threads.">In the kills channel, allow View Channel and Read Message History. For sharing, add Send Messages and Embed Links. For threads, add Create Public Threads and Send Messages in Threads.</li>
+      <li data-ru="Скопируйте ссылку на карточку одного убийства EU. Можно выбрать чужой бой. После проверки сверьте имена игроков на следующем шаге.">Use a card with one EU kill. It can be someone else’s fight. Check the names shown after verification.</li>
+    </ol>
+  </section>
+  <section class="guidePage" hidden>
+    <h1 tabindex="-1" data-ru="Проверка автозаписи">Test replay capture</h1>
+    <p class="guideOK" id="guideVerified"></p>
+    <p data-ru="Необязательно. Если вы сохраняете повторы вручную, оставьте запись выключенной. Для ассистов используйте привычное сочетание клавиш.">Optional. Leave detection off to use your own replay shortcut. Keep using that shortcut for assists.</p>
+    <ol>
+      <li data-ru="В настройках NVIDIA App включите NVIDIA Overlay. В разделе AI Agents and App Connections включите Allow Agents to control NVIDIA App. Достаточно уровня Standard. Подключать ИИ не нужно.">In NVIDIA App settings, enable NVIDIA Overlay. Under AI Agents and App Connections, enable Allow Agents to control NVIDIA App. Standard access is enough. No AI account is needed.</li>
+      <li data-ru="В Albion EU нажмите Alt+Z. Включите мгновенный повтор и проверьте длительность и звук. Выберите «Тест» ниже. Войдите в игру или смените локацию и дождитесь подтверждения имени персонажа. Это важно в Туманах.">In Albion EU, press Alt+Z. Turn on Instant Replay and check length and sound. Select Test below, then enter the game or change zones. Look for your character’s name and “linked”, especially in the Mists.</li>
+      <li data-ru="В режиме теста убийство появится ниже без сохранения видео. Укажите время на сбор добычи и выберите «Автозапись убийств». До сохранения не переключайтесь с Albion. Дождитесь сообщения «Запись найдена».">Test shows your next kill below without saving. Set time to loot and choose Auto-save kills when ready. Keep Albion in front until the save. Look for “Replay found”.</li>
+    </ol>
+    <p class="guideNote"><span data-ru="GSpot читает входящие события игры на этом ПК. Одобрение издателя не подтверждено. ">GSpot reads incoming game events locally. Publisher approval is unconfirmed. </span><a href="https://albiononline.com/terms_and_conditions" target="_blank" rel="noreferrer" data-ru="Правила Albion ↗">Albion terms ↗</a></p>
+  </section>
+  <section class="guidePage" hidden>
+    <h1 tabindex="-1" data-ru="Видеосервис и публикация в Discord">Video hosting and Discord sharing</h1>
+    <p id="guideUploadIntro"></p>
+    <details id="googleSteps" open>
+      <summary data-ru="Как получить JSON для YouTube">How to get your YouTube JSON file</summary>
+      <ol>
+        <li><span data-ru="Убедитесь, что у вашего аккаунта Google есть ">Make sure your Google account has a </span><a href="https://support.google.com/youtube/answer/1646861" target="_blank" rel="noreferrer" data-ru="канал YouTube ↗">YouTube channel ↗</a><span data-ru=". В ">. In </span><a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noreferrer">Google Cloud ↗</a><span data-ru=" создайте проект для GSpot и выберите его в верхней части страницы."> create a project for GSpot and select it at the top of the page.</span></li>
+        <li><span data-ru="В библиотеке откройте ">In the API Library, open </span><a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noreferrer">YouTube Data API v3 ↗</a><span data-ru=" и нажмите Enable."> and click Enable.</span></li>
+        <li><a href="https://console.cloud.google.com/auth/branding" target="_blank" rel="noreferrer">Google Auth Platform → Branding ↗</a><span data-ru=". Нажмите Get started. Укажите название приложения и адрес поддержки. Для личного аккаунта выберите External. Укажите контактную почту, прочитайте условия и завершите создание.">. Click Get started. Add the app name and support email. For a personal account choose External. Enter your contact email, review the terms and finish creating the app.</span></li>
+        <li><a href="https://console.cloud.google.com/auth/audience" target="_blank" rel="noreferrer">Audience ↗</a><span data-ru=". В режиме Testing выберите Test users → Add users. Добавьте почту аккаунта, с которым будете входить в YouTube, и сохраните.">. In Testing, choose Test users → Add users. Add the Google email you’ll use for YouTube and save.</span></li>
+        <li><a href="https://console.cloud.google.com/auth/scopes" target="_blank" rel="noreferrer">Data Access ↗</a><span data-ru=". Нажмите Add or remove scopes. Выберите разрешение на загрузку видео, нажмите Update, затем Save.">. Choose Add or remove scopes. Select the upload permission below, then Update and Save.</span><br><code>https://www.googleapis.com/auth/youtube.upload</code></li>
+        <li><a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noreferrer">Clients ↗</a><span data-ru=". Нажмите Create client, выберите Desktop app, укажите имя и нажмите Create. Сразу скачайте JSON. Храните файл на своём ПК и никому не отправляйте.">. Click Create client, choose Desktop app, give it a name and click Create. Download the JSON file now. Keep it private on this PC.</span></li>
+      </ol>
+    </details>
+    <p id="guideSignIn" class="guideNote" data-ru="Нажмите «Подключить YouTube» ниже, выберите скачанный JSON и войдите в Google. Проверьте канал и разрешите загрузку видео. Подключение само по себе ничего не публикует.">Click Connect YouTube below, select the downloaded JSON, then sign in with Google. Confirm your channel and allow video uploads. Connecting alone publishes nothing.</p>
+  </section>
+  <div id="guideControls"></div>
+  <p id="guideSaved" class="guideNote" hidden data-ru="Эти данные уже сохранены. Чтобы изменить их, вернитесь на панель и откройте «Папка с повторами и Discord». При необходимости сначала остановите публикацию.">These settings are saved. To edit them, return to the dashboard and open Replay folder &amp; Discord. Stop sharing first if it’s on.</p>
+  <div id="guideSharing" hidden>
+    <p class="guideNote" data-ru="Перед включением публикации проверьте звук и права бота. Любой, у кого есть ссылка, сможет посмотреть и переслать видео. Сначала проверьте один клип вручную. Автопубликация отправляет весь повтор со звуком.">Check recorded audio and bot permissions before enabling sharing. Anyone with the link can watch and reshare it. Review one clip first. Auto-post sends the whole replay with audio.</p>
+    <div id="guideShareControls"></div>
+  </div>
+  <details id="googleHelp" hidden>
+    <summary data-ru="Проблемы со входом или загрузкой">Sign-in and upload help</summary>
+    <p data-ru="При ошибке доступа проверьте адрес в Test users, тип Desktop app и включённый YouTube Data API v3 в том же проекте. Убедитесь, что выбрали скачанный JSON.">If access is denied, check the Test users email, Desktop app type and YouTube Data API v3 in the same project. Make sure you chose the downloaded JSON.</p>
+    <p data-ru="Для External в режиме Testing доступ к загрузкам истекает через 7 дней. Нажмите «Сменить канал» и войдите снова. После повторного входа при необходимости включите автопубликацию заново.">With External in Testing, upload access expires after 7 days. Use Switch channel to sign in again. Re-enable auto-post afterwards if you use it.</p>
+    <p data-ru="При суточном лимите YouTube дождитесь, когда канал снова сможет загружать видео. Затем нажмите «Повторить загрузку» в очереди.">If YouTube reports a daily limit, wait until your channel can upload again. Then select Retry upload in the queue.</p>
+  </details>
+  <div id="guideIssue" class="error" role="alert" hidden></div>
+</div>
+<div id="guideFoot">
+  <button id="guideBack" data-ru="Назад">Back</button>
+  <button id="guideNext" class="primary"></button>
+</div>
+</section>
+</main>
+<dialog id="removeDialog" aria-labelledby="removeTitle" aria-describedby="removeFile removeSize removeMessage">
+  <h2 id="removeTitle"></h2>
+  <p id="removeFile"></p>
+  <small id="removeSize"></small>
+  <p id="removeMessage"></p>
+  <div id="removeIssue" class="error" role="alert" hidden></div>
+  <div id="removeChoices">
+    <button class="primary wide" id="removeCard" data-ru="Убрать из очереди">Remove from queue</button>
+    <button class="wide" id="askDelete" data-ru="Убрать и удалить видео…">Remove and delete video…</button>
+  </div>
+  <button class="wide" id="confirmDelete" data-ru="Удалить MP4 навсегда" hidden>Permanently delete MP4</button>
+  <button class="wide" id="cancelRemove" data-ru="Отмена" autofocus>Cancel</button>
+</dialog>
+<dialog id="viewer" aria-labelledby="viewerTitle">
+<div class="viewerHead">
+  <div><h2 id="viewerTitle"></h2><small id="viewerDetails"></small></div>
+  <button id="closeVideo" aria-label="Close player" autofocus>×</button>
+</div>
+<video id="video" controls playsinline preload="metadata"></video>
+<div id="editor" hidden>
+  <div class="tools">
+    <button class="textButton" id="jump" title="Seek to estimated event time"></button>
+    <button class="textButton" id="suggest" data-ru="Предложенный фрагмент">Suggested cut</button>
+    <button class="textButton" id="full" data-ru="Весь повтор">Full replay</button>
+  </div>
+  <div class="timeline" id="timeline">
+    <div class="rail"></div><div class="segment"></div>
+    <i id="marker"></i><i id="playhead"></i>
+    <input id="start" type="range" min="0" step="1" aria-label="Trim start">
+    <input id="end" type="range" min="0" step="1" aria-label="Trim end">
+  </div>
+  <div class="bounds">
+    <div><output id="startTime" for="start"></output><button id="setStart" data-ru="Начало здесь" title="Start at the playhead (I)">Set start here</button></div>
+    <div><output id="endTime" for="end"></output><button id="setEnd" data-ru="Конец здесь" title="End at the playhead (O)">Set end here</button></div>
+    <div><output id="length" for="start end"></output><button id="playCut">Play cut</button></div>
+  </div>
+  <p id="outside" class="amber small" data-ru="Отметка события вне фрагмента. Перед публикацией убедитесь, что бой виден." hidden>This cut excludes the estimated event time. Check the fight is visible before sharing.</p>
+  <div id="titleBox" hidden>
+    <label for="uploadTitle"><span data-ru="Название видео">Video title</span> <span id="titleCount"></span></label>
+    <input id="uploadTitle" autocomplete="off" spellcheck="false" aria-describedby="titleHint">
+    <small id="titleHint"></small>
+  </div>
+</div>
+<div id="videoIssue" class="error" role="alert" hidden></div>
+<div class="viewerFoot">
+  <p id="shareHint"></p>
+  <button id="share" class="primary" hidden>Share</button>
+</div>
+</dialog>
+<script>
+const $ = id => document.getElementById(id)
+let current, initialized = false, previous = '', busy = false
+const notified = new Set()
+const tr = (en,ru) => current?.Language==='ru'?ru:en
+const roleName = role => role==='Kill'?tr('Kill','Убийство'):role==='Assist'?tr('Assist','Ассист'):role
+const locale = () => tr('en-US','ru-RU')
+const languageButtons = document.querySelectorAll('#language button,#languageChoices button')
+const labels = [...document.querySelectorAll('[data-ru]')].map(node=>[node,node.textContent])
+function applyLanguage() {
+  document.documentElement.lang = current.Language
+  for (const [node,en] of labels) node.textContent = tr(en,node.dataset.ru)
+  $('language').setAttribute('aria-label',tr('Language','Язык'))
+  $('guideNav').setAttribute('aria-label',tr('Setup guide','Инструкция по настройке'))
+  $('captureModes').setAttribute('aria-label',tr('Kill capture','Запись убийств'))
+  $('hostChoices').setAttribute('aria-label',tr('Video hosting','Видеосервис'))
+  $('autoRoles').setAttribute('aria-label',tr('Auto-post events','События для автопубликации'))
+  $('closeVideo').setAttribute('aria-label',tr('Close player','Закрыть проигрыватель'))
+  $('start').setAttribute('aria-label',tr('Trim start','Начало фрагмента'))
+  $('end').setAttribute('aria-label',tr('Trim end','Конец фрагмента'))
+  $('setStart').title = tr('Start at the playhead (I)','Начать с текущей позиции (I)')
+  $('setEnd').title = tr('End at the playhead (O)','Закончить на текущей позиции (O)')
+  $('jump').title = tr('Seek to estimated event time','Перейти к примерному времени события')
+  $('save').textContent = tr('Check Discord & watch folder','Проверить Discord и отслеживать папку')
+  if (viewer.open && edit) updateEditorText()
+}
+function report(id, msg) {
+  $(id).textContent = msg
+  $(id).hidden = !msg
+}
+function element(parent, tag, label, cls = '') {
+  const item = document.createElement(tag)
+  item.textContent = label
+  item.className = cls
+  parent.append(item)
+  return item
+}
+function link(parent, text, url) {
+  const a = element(parent,'a',text)
+  a.href = url
+  a.target = '_blank'
+  a.rel = 'noreferrer'
+}
+function button(parent,text,id,event,cls) {
+  const b = element(parent,'button',text,cls)
+  const connection = current.Connection
+  b.onclick = () => post('/choose',{id,event,connection})
+}
+function clock(iso) {
+  return new Date(iso).toLocaleTimeString(locale(), {hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'})
+}
+function stamp(ms) {
+  const tenths = Math.round(ms/100)
+  return Math.floor(tenths/600)+':'+String(Math.floor(tenths/10)%60).padStart(2,'0')+'.'+tenths%10
+}
+
+// Keep the player outside the queue so polling never replaces a playing video.
+const viewer = $('viewer'), video = $('video'), timeline = $('timeline')
+let edit, playingCut = false, frame
+function openVideo(c,k) {
+  const duration = Math.floor(c.Duration/1e6)
+  const at = k?Math.min(duration,Math.max(0,duration-(Date.parse(c.End)-Date.parse(k.Time)))):0
+  edit = {id:c.ID, event:k?.ID, kill:k, phase:c.Phase, duration, at, connection:current.Connection, share:c.Phase==='choose', loaded:false}
+  $('viewerTitle').textContent = k?k.Killer+' → '+k.Victim:c.Name
+  $('editor').hidden = !k
+  $('share').hidden = !edit.share
+  $('titleBox').hidden = !k || !['choose','preview'].includes(c.Phase)
+  $('uploadTitle').readOnly = !edit.share
+  $('uploadTitle').value = k?.Title || ''
+  report('videoIssue','')
+  if (k) {
+    edit.afterSeconds = k.Role==='Kill' && c.PostKillSeconds ? c.PostKillSeconds : 5
+    $('start').max = $('end').max = duration
+    $('marker').style.left = (100*at/duration)+'%'
+    if (c.Cut) selectCut(c.Cut.StartMS,c.Cut.EndMS)
+    else suggestCut()
+  }
+  updateEditorText()
+  viewer.showModal()
+  updateShare()
+  video.src = '/media?id='+encodeURIComponent(c.ID)
+  video.onloadedmetadata = () => {
+    if (k && ['choose','preview'].includes(c.Phase)) video.currentTime = edit.start/1000
+  }
+  if (!k || !['choose','preview'].includes(c.Phase)) video.play().catch(()=>{})
+}
+function updateEditorText() {
+  const {kill:k,duration,at,phase,afterSeconds} = edit
+  $('viewerDetails').textContent = (k?roleName(k.Role)+' · '+clock(k.Time)+' · ':'')+stamp(duration)+tr(' original',' · оригинал')
+  if (!edit.share) $('shareHint').textContent = phase==='shared'?
+    tr('Already shared. Playing the local original.','Уже опубликовано. Воспроизводится локальный оригинал.'):
+    tr('Local preview only. Your original stays unchanged.','Локальный просмотр. Исходная запись останется без изменений.')
+  if (!k) return
+  $('jump').textContent = roleName(k.Role)+' ≈ '+stamp(at)
+  $('suggest').title = tr('15 seconds before the event and '+afterSeconds+'s after it, up to the end of the replay',
+    'За 15 с до события и '+afterSeconds+' с после него, не дальше конца записи')
+  $('playCut').textContent = playingCut?tr('Pause cut','Пауза'):tr('Play cut','Смотреть отрывок')
+  $('share').textContent = tr('Share ','Опубликовать ')+stamp(edit.end-edit.start)
+  if (!$('titleBox').hidden) {
+    const notes = []
+    if (!k.KillerIP || !k.VictimIP) notes.push(tr('IP unavailable.','Нет данных о силе предметов.'))
+    notes.push(k.Silver?tr('KillBoard estimate · ','Оценка KillBoard · ')+k.Silver.toLocaleString(locale())+tr(' silver.',' серебра.'):
+      tr('Silver unavailable. Check the KillBoard card before adding an estimate.','Нет оценки в серебре. Сверьтесь с карточкой KillBoard.'))
+    edit.note = notes.join(' ')
+    edit.missing = !k.Silver || !k.KillerIP || !k.VictimIP
+    titleChanged()
+  }
+}
+function titleChanged() {
+  const title = $('uploadTitle').value.trim()
+  const count = Array.from(title).length
+  edit.validTitle = count>0 && count<=100 && !/[<>]/.test(title)
+  $('titleCount').textContent = count+' / 100'
+  $('uploadTitle').setAttribute('aria-invalid',!edit.validTitle)
+  $('titleHint').className = !edit.validTitle || edit.missing?'amber':''
+  $('titleHint').textContent = edit.validTitle?edit.note:tr('Use 1–100 characters without angle brackets.','Введите от 1 до 100 символов без угловых скобок.')
+  updateShare()
+}
+$('uploadTitle').oninput = titleChanged
+function updateShare() {
+  if (!viewer.open || !edit.share) return
+  const c = current.Clips.find(c=>c.ID===edit.id)
+  const available = current.Live && current.Connection===edit.connection && c?.Phase==='choose' && c.Kills.some(k=>k.ID===edit.event)
+  const cloud = current.VideoHost==='cloudinary'
+  const tooLarge = cloud && c?.Size>current.CloudLimit && edit.start===0 && edit.end===edit.duration
+  $('share').disabled = busy || !available || !edit.loaded || !edit.validTitle || tooLarge
+  if (!available) {
+    $('shareHint').textContent = tr('The queue or video account changed. Close this player and check the queue.','Очередь или видеосервис изменились. Закройте проигрыватель и проверьте очередь.')
+    return
+  }
+  if (tooLarge) {
+    $('shareHint').textContent = tr('This replay is over 100 MB. Select a shorter cut for Cloudinary.','Повтор больше 100 МБ. Выберите более короткий фрагмент для Cloudinary.')
+    return
+  }
+  const destination = cloud?tr('Public MP4 on Cloudinary, up to 100 MB. ','Общедоступный MP4 на Cloudinary, до 100 МБ. '):
+    tr('Unlisted on YouTube. ','Доступ на YouTube по ссылке. ')
+  $('shareHint').textContent = destination + (current.PreferThread?
+    tr('GSpot posts the replay in an archived Discord thread on this kill.','GSpot опубликует повтор в ветке под карточкой и отправит ветку в архив.'):
+    tr('GSpot replies to this kill on Discord.','GSpot опубликует повтор в ответ на карточку в Discord.'))
+}
+function selectCut(start,end) {
+  edit.start = start
+  edit.end = end
+  $('start').value = start
+  $('end').value = end
+  $('startTime').textContent = stamp(start)
+  $('endTime').textContent = stamp(end)
+  $('start').setAttribute('aria-valuetext',stamp(start))
+  $('end').setAttribute('aria-valuetext',stamp(end))
+  $('length').textContent = stamp(end-start)
+  $('share').textContent = tr('Share ','Опубликовать ')+stamp(end-start)
+  $('outside').hidden = edit.at>=start && edit.at<=end
+  timeline.style.setProperty('--start',(100*start/edit.duration)+'%')
+  timeline.style.setProperty('--end',(100*end/edit.duration)+'%')
+  syncPlayhead()
+  updateShare()
+}
+function suggestCut() {
+  const at = Math.round(edit.at/100)*100
+  selectCut(Math.max(0,at-15000),Math.min(edit.duration,at+edit.afterSeconds*1000))
+}
+function seek(ms) {
+  video.pause()
+  video.currentTime = ms/1000
+}
+function moveEdge(which,ms) {
+  const point = Math.round(ms/100)*100
+  if (which==='start') selectCut(Math.max(0,Math.min(point,edit.end-100)),edit.end)
+  else selectCut(edit.start,Math.min(edit.duration,Math.max(point,edit.start+100)))
+  seek(edit[which])
+}
+for (const edge of ['start','end']) {
+  $(edge).oninput = e => moveEdge(edge,e.target.valueAsNumber)
+  $(edge).onkeydown = e => {
+    if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return
+    e.preventDefault()
+    const sign = ['ArrowLeft','ArrowDown'].includes(e.key)?-1:1
+    moveEdge(edge, edit[edge]+sign*(e.shiftKey?1000:100))
+  }
+}
+function syncPlayhead() {
+  if (!edit?.event) return
+  const ms = video.currentTime*1000
+  $('playhead').style.left = Math.min(100,100*ms/edit.duration)+'%'
+  $('setStart').disabled = !edit.loaded || ms>edit.end-100
+  $('setEnd').disabled = !edit.loaded || ms<edit.start+100
+  $('playCut').disabled = !edit.loaded
+  if (playingCut && !video.seeking && ms>=edit.end) seek(edit.end)
+}
+function trackCut() {
+  syncPlayhead()
+  if (playingCut && !video.paused) frame = requestAnimationFrame(trackCut)
+}
+video.onloadeddata = () => {
+  edit.loaded = true
+  syncPlayhead()
+  updateShare()
+}
+video.onerror = () => {
+  if (!viewer.open) return
+  edit.loaded = false
+  updateShare()
+  syncPlayhead()
+  report('videoIssue',tr('Cannot play this recording. Check that the original MP4 is still in the replay folder and that your browser can play its video format.',
+    'Не удалось воспроизвести запись. Убедитесь, что исходный MP4 на месте, а браузер поддерживает его формат.'))
+}
+video.ontimeupdate = syncPlayhead
+video.onpause = () => {
+  cancelAnimationFrame(frame)
+  playingCut = false
+  $('playCut').textContent = tr('Play cut','Смотреть отрывок')
+}
+$('playCut').onclick = async () => {
+  if (playingCut) return video.pause()
+  video.currentTime = edit.start/1000
+  playingCut = true
+  $('playCut').textContent = tr('Pause cut','Пауза')
+  try {
+    await video.play()
+    trackCut()
+  } catch (e) {
+    if (e.name!=='AbortError') report('videoIssue',tr('Could not play the selection.','Не удалось воспроизвести фрагмент.'))
+  }
+}
+$('jump').onclick = () => seek(edit.at)
+$('suggest').onclick = () => { suggestCut(); seek(edit.start) }
+$('full').onclick = () => { selectCut(0,edit.duration); seek(0) }
+$('setStart').onclick = () => moveEdge('start',video.currentTime*1000)
+$('setEnd').onclick = () => moveEdge('end',video.currentTime*1000)
+timeline.onclick = e => {
+  if (e.target.tagName==='INPUT') return
+  const rect = timeline.getBoundingClientRect()
+  seek(edit.duration*(e.clientX-rect.left)/rect.width)
+}
+viewer.onkeydown = e => {
+  if (e.target===$('uploadTitle') || !edit.event || e.ctrlKey || e.metaKey || e.altKey) return
+  if (e.code==='KeyI') $('setStart').click()
+  if (e.code==='KeyO') $('setEnd').click()
+}
+$('share').onclick = async () => {
+  video.pause()
+  const {id,event,start,end,connection} = edit
+  const title = $('uploadTitle').value.trim()
+  if (await post('/choose',{id,event,title,connection,cut:{startMS:start,endMS:end}})) viewer.close()
+}
+$('closeVideo').onclick = () => viewer.close()
+viewer.onclose = () => {
+  video.pause()
+  video.onloadedmetadata = null
+  video.removeAttribute('src')
+  video.load()
+  edit = null
+}
+const removal = $('removeDialog')
+let removing, deleteStep = false
+function replaySize(c) {
+  return (c.Size/1000000).toLocaleString(locale(),{minimumFractionDigits:1,maximumFractionDigits:1})+tr(' MB',' МБ')
+}
+function updateRemoval() {
+  if (!removing) return
+  const c = current.Clips.find(item=>item.ID===removing.ID)
+  const changed = !c || c.Phase!==removing.Phase || c.ID===current.Active
+  $('removeTitle').textContent = deleteStep?tr('Permanently delete this video?','Удалить видео навсегда?'):tr('Remove replay?','Убрать повтор?')
+  $('removeFile').textContent = removing.Name
+  $('removeSize').textContent = replaySize(removing)
+  $('removeMessage').textContent = changed?
+    tr('This replay changed. Close this window and check the queue.','Статус повтора изменился. Закройте окно и проверьте очередь.'):
+    deleteStep?
+    tr('This deletes the full original MP4 from this PC and removes the card. It bypasses the Recycle Bin and cannot be undone.',
+       'Исходный MP4 целиком будет удалён с ПК без помещения в корзину. Карточка исчезнет из очереди. Отменить удаление нельзя.'):
+    tr('Choose Remove from queue to keep the original MP4 on this PC. Both choices stop pending work on this replay.',
+       'Если убрать карточку из очереди, исходный MP4 останется на ПК. В обоих случаях обработка повтора остановится.')
+  if (!changed && (removing.Video || removing.Phase==='shared' || removing.Phase==='failed' || removing.Phase==='retry')) {
+    $('removeMessage').textContent += tr(' Uploaded videos and Discord posts stay online.',' Загруженные видео и сообщения в Discord останутся на месте.')
+  }
+  $('removeChoices').hidden = deleteStep || changed
+  $('confirmDelete').hidden = !deleteStep || changed
+  for (const id of ['removeCard','askDelete','confirmDelete','cancelRemove']) $(id).disabled = busy
+}
+function openRemoval(c) {
+  if (busy) return
+  removing = c
+  deleteStep = false
+  report('removeIssue','')
+  updateRemoval()
+  removal.showModal()
+}
+$('askDelete').onclick = () => {
+  deleteStep = true
+  report('removeIssue','')
+  updateRemoval()
+  $('cancelRemove').focus()
+}
+async function removeReplay(deleteVideo) {
+  if (!removing || deleteVideo!==deleteStep) return
+  const {ID:id,Phase:phase} = removing
+  if (await post('/remove',{id,phase,deleteVideo,confirmed:deleteStep})) removal.close()
+}
+$('removeCard').onclick = () => removeReplay(false)
+$('confirmDelete').onclick = () => removeReplay(true)
+$('cancelRemove').onclick = () => removal.close()
+removal.oncancel = e => { if (busy) e.preventDefault() }
+removal.onclose = () => { removing = null }
+function renderClip(c) {
+  const box = element($('feed'),'article','')
+  const row = element(box,'div','','row')
+  element(row,'h3',c.Name)
+  const when = new Date(c.End)
+  const left = Math.ceil((when.getTime()+current.Wait*1000-Date.now())/60000)
+  const labels = {
+    waiting:left>0?tr('Checking in '+left+' min','Проверка через '+left+' мин'):tr('Waiting for KillBoard','Ожидание KillBoard'),
+    preview:tr('Preview only','Только просмотр'), choose:tr('Ready for review','На проверке'),
+    ready:c.Automatic?tr('Auto-post queued','В очереди автопубликации'):tr('Queued','В очереди'),
+    shared:c.PostAsThread?tr('Shared in thread','В ветке'):tr('Shared','Опубликовано'),
+    missed:tr('No matching post','Нет совпадений'),duplicate:tr('Already matched','Уже сопоставлено'),
+    skipped:tr('Skipped','Пропущено'),invalid:tr('Cannot read video','Ошибка чтения'),failed:tr('Needs attention','Требует внимания')
+  }
+  if (c.Phase === 'retry') labels.retry = (c.PlayerCheck?tr('Player check at ','Проверка плеера в '):tr('Retry at ','Повтор в '))+clock(c.RetryAt)
+  if (c.ID === current.Active) labels.ready = c.Video?
+    (c.PostAsThread?tr('Posting thread','Публикация в ветке'):tr('Posting reply','Отправка ответа')):
+    current.Progress<0?tr('Preparing cut…','Обрезка…'):tr('Uploading ','Загрузка ')+current.Progress+'%'
+  element(row,'span',labels[c.Phase],['choose','retry','failed','invalid'].includes(c.Phase)?'amber':'')
+  const close = element(box,'button','×','removeReplay')
+  close.disabled = c.ID===current.Active
+  close.title = close.disabled?tr('Sharing in progress','Идёт публикация'):tr('Remove replay','Убрать повтор')
+  close.setAttribute('aria-label',close.title+' · '+c.Name)
+  close.setAttribute('aria-haspopup','dialog')
+  close.onclick = () => openRemoval(c)
+  element(box,'p',when.toLocaleDateString(locale())+' · '+clock(when-c.Duration/1e6)+' – '+clock(c.End)+' · '+replaySize(c),'small')
+  if (c.Cut && c.Phase !== 'choose') {
+    const selection = c.Automatic?tr('Auto-post · Full replay','Автопубликация · Весь повтор'):
+      tr('Selected ','Выбрано ')+stamp(c.Cut.StartMS)+' – '+stamp(c.Cut.EndMS)
+    element(box,'small',selection+' · '+stamp(c.Cut.EndMS-c.Cut.StartMS))
+  }
+  if (c.PlayerCheck) {
+    element(box,'p',tr('Video uploaded. GSpot will refresh this Discord post if the player is still missing.',
+      'Видео загружено. Если плеер не появится, GSpot обновит это же сообщение в Discord.'),'small')
+  } else if (c.Phase === 'retry') {
+    const what = c.Video?(c.PostAsThread?'Discord thread':'Discord reply'):'Upload'
+    element(box,'p',tr(what+' will retry automatically. ','GSpot автоматически повторит попытку. ')+c.Error,'small')
+  } else if (c.Error) element(box,'p',c.Error,'error')
+  if (c.Phase === 'choose') {
+    if (c.Kills.length>1) element(box,'p',tr('Choose the fight to review. Each has its own suggested cut.','Выберите бой для просмотра. Для каждого боя предложен свой фрагмент.'))
+    if (!notified.has(c.ID) && 'Notification' in window && Notification.permission === 'granted') {
+      notified.add(c.ID)
+      const n = new Notification(tr('Replay ready for review','Повтор готов к проверке'),{body:c.Name,tag:c.ID})
+      n.onclick = () => window.focus()
+    }
+  }
+  for (const k of c.Kills || []) {
+    const line = element(box,'div','','kill')
+    const who = element(line,'div','')
+    link(who,k.Killer+' → '+k.Victim+' ↗','https://killboard-1.com/eu/event/'+k.ID)
+    element(who,'small',roleName(k.Role)+' · '+clock(k.Time))
+    if (['choose','preview'].includes(c.Phase)) {
+      const review = element(line,'button',c.Phase==='choose'?tr('Review & trim','Просмотр и обрезка'):tr('Preview cut','Просмотр фрагмента'),'primary')
+      review.onclick = () => openVideo(c,k)
+    }
+  }
+  const actions = document.createElement('div')
+  actions.className='actions'
+  if (c.Duration>0 && !['choose','preview'].includes(c.Phase)) {
+    const play = element(actions,'button',tr('Watch replay','Смотреть повтор'))
+    play.onclick = () => openVideo(c,c.Kills?.length===1?c.Kills[0]:null)
+  }
+  if (c.VideoURL) link(actions,tr('Open video ↗','Открыть видео ↗'),c.VideoURL)
+  if (c.Phase === 'failed') button(actions,c.Video?
+    (c.PostAsThread?tr('Retry thread','Повторить публикацию в ветке'):tr('Retry reply','Повторить ответ')):
+    tr('Retry upload','Повторить загрузку'),c.ID,c.Kills[0].ID)
+  if (['waiting','choose','retry','failed'].includes(c.Phase)) button(actions,tr('Skip','Пропустить'),c.ID,0)
+  if (actions.childElementCount) box.append(actions)
+}
+const captureButtons = document.querySelectorAll('#captureModes button')
+const delaySlider = $('postKillSeconds')
+let captureIssue = ''
+function showDelay() {
+  const seconds = delaySlider.valueAsNumber
+  $('delayValue').value = seconds+tr('s',' с')
+  delaySlider.setAttribute('aria-valuetext',seconds+tr((seconds===1?' second':' seconds')+' after the kill',' с после убийства'))
+  const last = current.Clips.find(c=>c.Duration>0)
+  const length = last && Math.round(last.Duration/1e9)
+  $('delayEstimate').className = length && seconds>=length?'amber':''
+  $('delayEstimate').textContent = !length?
+    tr('Longer delays leave less time for the fight before the kill.','Чем больше задержка, тем меньше боя попадёт в запись до убийства.'):
+    seconds>=length?
+      tr('Your last replay was '+length+'s. Shorten the delay or increase NVIDIA’s replay length to keep the kill.',
+        'Последний повтор длился '+length+' с. Уменьшите задержку или увеличьте длительность повтора в NVIDIA, чтобы записать убийство.'):
+      tr('About '+(length-seconds)+'s before the kill on a '+length+'s replay.',
+        'В записи на '+length+' с останется около '+(length-seconds)+' с до убийства.')
+}
+delaySlider.oninput = showDelay
+delaySlider.onchange = async () => {
+  const focused = document.activeElement===delaySlider
+  await post('/capture-delay',{postKillSeconds:delaySlider.valueAsNumber})
+  if (focused && document.activeElement===document.body) delaySlider.focus({preventScroll:true})
+}
+function renderCapture({CaptureMode:mode, Capture:c, Folder, Player}) {
+  $('captureSource').textContent = tr('Npcap checks incoming Albion EU packets for '+(Player?Player+'’s':'your')+' kills. Use your shortcut for assists.',
+    'GSpot определяет убийства '+(Player?'персонажа '+Player:'вашего персонажа')+' по входящим пакетам Albion EU через Npcap. Ассисты сохраняйте вручную.')
+  for (const b of captureButtons) {
+    b.setAttribute('aria-pressed', b.dataset.mode===mode)
+    b.disabled = busy || ((!Folder || !Player) && b.dataset.mode!=='')
+  }
+  $('delayControl').hidden = false
+  $('delayMax').textContent = current.MaxPostKillSeconds+tr('s',' с')
+  delaySlider.max = current.MaxPostKillSeconds
+  if (!busy && !delaySlider.matches(':active')) delaySlider.value = current.PostKillSeconds
+  delaySlider.disabled = busy
+  showDelay()
+  $('captureHint').textContent = !Folder || !Player?tr('Set up your replay folder and character first.','Сначала укажите папку с повторами и персонажа.'):
+    mode==='auto'?tr('Keep Albion in front until the replay saves. Changes apply to the next fight.','Не переключайтесь с Albion до сохранения. Новая задержка действует со следующего боя.'):
+    mode==='test'?tr('Test only. Check your next kill here and use your shortcut to save the replay.','Тестовый режим. Здесь появится следующее убийство. Сохраните повтор вручную.'):
+    tr('Test detects kills without saving. Auto-save asks NVIDIA to save a local replay.','В режиме теста убийства определяются без сохранения. В режиме автозаписи NVIDIA сохраняет повтор на ПК.')
+  const recent = c.LastRead && Date.now()-Date.parse(c.LastRead)<10000
+  report('captureState', !mode?'':c.Due?tr('Saving at ','Сохранение в ')+clock(c.Due):
+    !c.Listening?tr('Waiting for Albion to connect','Ожидание подключения к Albion'):
+    !c.LastRead?tr('Waiting for Albion EU packets','Ожидание пакетов Albion EU'):
+    !recent?tr('Last Albion event at ','Последнее событие Albion в ')+clock(c.LastRead):
+    mode==='auto' && !c.Watching?tr('Receiving events · Bring Albion to the front','События поступают · Откройте окно Albion'):
+      tr('Receiving Albion EU events','Получаем события Albion EU'))
+  report('captureIdentity', !mode || !c.Listening || !recent?'':c.Linked?
+    Player+tr(' linked · Masked kills supported',' · Персонаж определён. Убийства в Туманах учитываются.'):
+    tr('Change zones once as '+Player+' to link your character for masked kills in the Mists.',
+      'Смените локацию за '+Player+', чтобы GSpot распознавал ваши убийства в Туманах, когда имена скрыты.'))
+  report('captureDetail', c.Last?Player+' → '+c.Victim+' · '+clock(c.Last)+(c.Result?' · '+c.Result:''):'')
+  report('captureError', captureIssue || c.Warning)
+}
+let hostPane, editingCloud = false, checkingCloud = false
+const hostButtons = document.querySelectorAll('#hostChoices button')
+$('googleAccount').prepend($('googleSteps'),$('guideSignIn'))
+function hostLabel(host) {
+  return host==='cloudinary'?'Cloudinary':'YouTube'
+}
+function renderHosting(data) {
+  const {VideoHost,CloudName,Connected,YouTubeConnected,CanSwitch} = data
+  const cloud = hostPane==='cloudinary', blocked = busy || !CanSwitch
+  for (const b of hostButtons) {
+    b.setAttribute('aria-pressed',b.dataset.host===hostPane)
+    b.disabled = busy
+  }
+  $('googleAccount').hidden = cloud
+  $('cloudAccount').hidden = !cloud
+  $('account').textContent = !Connected?tr('No video account connected','Видеосервис не подключён'):
+    VideoHost==='cloudinary'?tr('In use · Cloudinary · ','Выбран Cloudinary · ')+CloudName:
+    tr('In use · YouTube · Unlisted','Выбран YouTube · Доступ по ссылке')
+  $('hostWait').hidden = CanSwitch
+  $('hostNotice').hidden = !data.AutoPost
+  $('youtubeGuide').textContent = tr(hostLabel(hostPane)+' setup guide','Как подключить '+hostLabel(hostPane))
+  $('connect').disabled = $('switch').disabled = $('useYoutube').disabled = blocked
+  $('switch').hidden = $('switchHint').hidden = !YouTubeConnected
+  $('useYoutube').hidden = !YouTubeConnected || VideoHost==='youtube'
+  $('switchHint').textContent = tr('Confirm the destination channel in Google. GSpot only asks for upload access.','Подтвердите канал в Google. GSpot запрашивает только разрешение на загрузку.')
+  $('googleHint').hidden = YouTubeConnected
+  $('connect').className = YouTubeConnected?'textButton wide':'wide'
+  $('connect').textContent = YouTubeConnected?tr('Use a different Google app JSON','Выбрать другой JSON приложения Google'):tr('Connect YouTube','Подключить YouTube')
+  $('cloudForm').hidden = !!CloudName && !editingCloud
+  $('useCloud').hidden = !CloudName || VideoHost==='cloudinary' || editingCloud
+  $('useCloud').textContent = tr('Use Cloudinary · ','Использовать Cloudinary · ')+CloudName
+  $('changeCloud').hidden = !CloudName
+  $('changeCloud').textContent = editingCloud?tr('Cancel','Отмена'):tr('Change Cloudinary keys','Изменить ключи Cloudinary')
+  $('connectCloud').disabled = $('changeCloud').disabled = $('useCloud').disabled = blocked
+  $('connectCloud').textContent = checkingCloud?tr('Checking Cloudinary…','Проверяем Cloudinary…'):
+    tr('Connect & use Cloudinary','Подключить и использовать Cloudinary')
+  for (const id of ['cloudName','cloudKey','cloudSecret']) $(id).disabled = busy
+}
+function resetCloudForm() {
+  $('cloudForm').reset()
+  editingCloud = false
+  report('hostIssue','')
+}
+for (const b of hostButtons) {
+  b.onclick = () => {
+    if (b.dataset.host===hostPane) return
+    resetCloudForm()
+    hostPane = b.dataset.host
+    renderHosting(current)
+    renderGuide()
+  }
+}
+$('changeCloud').onclick = () => {
+  if (editingCloud) resetCloudForm()
+  else {
+    editingCloud = true
+    $('cloudName').value = current.CloudName
+  }
+  renderHosting(current)
+  if (editingCloud) $('cloudKey').focus()
+}
+$('cloudForm').onsubmit = async e => {
+  e.preventDefault()
+  const cloud = {name:$('cloudName').value,key:$('cloudKey').value,secret:$('cloudSecret').value}
+  checkingCloud = true
+  const ok = await post('/cloudinary',{cloud,connection:current.Connection})
+  checkingCloud = false
+  if (ok) resetCloudForm()
+  renderHosting(current)
+}
+$('useYoutube').onclick = $('useCloud').onclick = () => post('/video-host',{videoHost:hostPane,connection:current.Connection})
+function renderSharing(data) {
+  const {Live,Connected,Folder,AutoPost,AutoKills,AutoAssists,PreferThread} = data
+  $('toggle').textContent = Live?tr('Stop sharing','Остановить публикацию'):tr('Enable sharing','Включить публикацию')
+  $('toggle').className = Live?'wide':'primary wide'
+  $('toggle').disabled = busy || !Folder || !Connected
+  $('privacy').textContent = !Live?
+    tr('Preview keeps clips on your PC. Enable sharing to review and share new matches.','В режиме просмотра записи остаются на ПК. Включите публикацию, чтобы делиться новыми повторами.'):
+    AutoPost?tr('Auto-post is on. Other matches still wait for review.','Автопубликация включена. Остальные совпадения ждут проверки.'):
+    data.VideoHost==='cloudinary'?
+    tr('Review each clip first. Share uploads a public MP4 to Cloudinary and adds a video player in Discord.',
+       'Каждый клип ждёт проверки. После подтверждения GSpot загрузит общедоступный MP4 на Cloudinary и добавит плеер в Discord.'):
+    tr('Review each clip before sharing. Share uploads an unlisted video to YouTube and posts the link on Discord.',
+       'Каждый клип ждёт проверки. После подтверждения GSpot загрузит видео на YouTube с доступом по ссылке и отправит ссылку в Discord.')
+  if (!busy) {
+    $('postAsThread').checked = PreferThread
+    $('autoPost').checked = AutoPost
+    $('autoKills').checked = AutoKills
+    $('autoAssists').checked = AutoAssists
+  }
+  $('postAsThread').disabled = busy
+  $('threadHint').textContent = PreferThread?
+    tr('Every new share gets a thread on the kill card. GSpot archives it and clears the notice.',
+       'Для каждого повтора GSpot создаёт ветку под карточкой, отправляет ветку в архив и убирает уведомление.'):
+    tr('Every new share is a normal reply to the kill card.','Каждый повтор публикуется обычным ответом на карточку.')
+  $('autoPost').disabled = busy || !Live || !Connected || (!AutoKills && !AutoAssists)
+  $('autoKills').disabled = $('autoAssists').disabled = busy
+  $('autoHint').textContent = !Live?
+    tr('Enable sharing first. Auto-post uses the full replay, including audio.','Сначала включите публикацию. Автоматически публикуется весь повтор со звуком.'):
+    !AutoKills && !AutoAssists?tr('Select kills or assists to enable auto-post.','Выберите убийства или ассисты, чтобы включить автопубликацию.'):
+    tr('Full replay with audio. Only new clips with one clear match qualify, including manual saves.',
+       'Весь повтор со звуком. Только новые записи с одним точным совпадением, в том числе сохранённые вручную.')
+  $('alerts').hidden = !Live || !('Notification' in window) || Notification.permission !== 'default'
+}
+let guideStep = -1, pcChecks, checkingPC = false
+const guidePages = [...document.querySelectorAll('.guidePage')]
+const guideButtons = [...document.querySelectorAll('#guideNav button')]
+
+function renderChecks() {
+  $('checkAgain').disabled = checkingPC
+  $('ffmpegSetup').hidden = !pcChecks || pcChecks.FFmpeg
+  for (const name of ['Replay','Reader','Runtime','Npcap','FFmpeg']) {
+    const row = $('check'+name)
+    if (!pcChecks) {
+      delete row.dataset.ok
+      row.textContent = checkingPC?tr('Checking…','Проверка…'):tr('Unchecked','Не проверено')
+      continue
+    }
+    const replay = name==='Replay'
+    const ok = replay?pcChecks.Replay==='on':pcChecks[name]
+    row.dataset.ok = ok
+    row.textContent = replay?
+      (ok?tr('Replay on','Повтор включён'):pcChecks.Replay==='off'?tr('Replay off','Повтор выключен'):tr('Check access','Проверьте доступ')):
+      ok?tr('Found','Найдено'):tr('Not found','Не найдено')
+  }
+}
+async function checkPC() {
+  if (checkingPC) return
+  checkingPC = true
+  pcChecks = null
+  report('checkError','')
+  renderChecks()
+  try {
+    const r = await fetch('/setup-checks',{method:'POST'})
+    if (!r.ok) throw Error()
+    pcChecks = await r.json()
+  } catch {
+    report('checkError',tr('Could not check this PC. Check that GSpot is running and try again.','Не удалось проверить ПК. Убедитесь, что GSpot запущен, и повторите попытку.'))
+  } finally {
+    checkingPC = false
+    renderChecks()
+  }
+}
+$('checkAgain').onclick = checkPC
+
+// The wizard and dashboard share the actual controls and their existing actions.
+function showGuide(step) {
+  const active = step>=0
+  guideStep = step
+  $('dashboard').hidden = active
+  $('wizard').hidden = !active
+  guidePages.forEach((section,i)=>section.hidden = step!==i)
+  $('setup').append($('settings'))
+  document.querySelector('#dashboard aside').append($('capturePanel'),$('youtubePanel'),$('sharing'))
+  if (step===2 || step===3) $('guideControls').append($('settings'))
+  if (step===4) $('guideControls').append($('capturePanel'))
+  if (step===5) {
+    $('guideControls').append($('youtubePanel'))
+    $('guideShareControls').append($('sharing'))
+    $('googleSteps').open = !current.YouTubeConnected
+    $('cloudSteps').open = !current.CloudName
+  }
+  report('guideIssue','')
+  renderGuide()
+  if (step===1) checkPC()
+  if (active) guidePages[step].querySelector('h1').focus({preventScroll:true})
+  else {
+    render(current)
+    $('guideToggle').focus({preventScroll:true})
+  }
+  window.scrollTo(0,0)
+}
+
+function renderGuide() {
+  const active = guideStep>=0, saved = !!current.Folder
+  const label = active?tr('Dashboard','На панель'):tr('Setup guide','Настройка')
+  $('guideToggle').disabled = $('youtubeGuide').disabled = busy
+  $('guideToggle').querySelector('span').textContent = label
+  $('guideToggle').setAttribute('aria-label',label)
+  $('guideToggle').title = label
+  $('guideToggle').querySelector('path').setAttribute('d',active?'M7 7l6 6m0-6-6 6':'M7.8 7.4a2.25 2.25 0 1 1 3.5 2c-1 .65-1.3.8-1.3 2M10 14h.01')
+  for (const [id,i] of [['replayFields',2],['discordFields',3]]) {
+    $(id).hidden = active && guideStep!==i
+    $(id).disabled = active && (guideStep!==i || saved || busy)
+  }
+  if (!active) return
+  const step = guideStep, page = step+1
+  document.title = guidePages[step].querySelector('h1').textContent+' · GSpot'
+  $('guideProgress').textContent = tr('Step '+page+' of '+guidePages.length,'Шаг '+page+' из '+guidePages.length)
+  guideButtons.forEach((button,i)=>{
+    button.setAttribute('aria-current',step===i?'step':'false')
+    button.disabled = busy || i===step || (!saved && i>2)
+  })
+  $('guideBack').hidden = step===0
+  $('guideNext').disabled = $('guideBack').disabled = busy
+  $('guideNext').textContent = step===5?tr('Finish','Готово'):
+    step===2 && !saved?tr('Check folder','Проверить папку'):
+    step===3 && !saved?tr('Verify Discord','Проверить Discord'):
+    tr('Next','Далее')
+  $('guideSaved').hidden = !saved || (step!==2 && step!==3)
+  $('guideVerified').textContent = current.Sample?tr('Discord verified · ','Discord проверен · ')+current.Sample:''
+  $('guideUploadIntro').textContent = current.Live?
+    tr('Sharing is on. Finish returns to your queue and keeps the settings shown below.','Публикация включена. Нажмите «Готово», чтобы вернуться к очереди с текущими настройками.'):
+    current.Connected && !saved?
+    tr('Video account connected. Choose Back to set up your character, replay folder and Discord before sharing.',
+       'Видеосервис подключён. Нажмите «Назад» и укажите персонажа, папку с повторами и канал Discord для публикации.'):
+    current.Connected?
+    tr('Enable sharing below when ready, or choose Finish to stay in Preview.','Включите публикацию ниже или нажмите «Готово», чтобы остаться в режиме просмотра.'):
+    tr('Choose YouTube or Cloudinary to share replays on Discord. Choose Finish to keep your replays local.',
+       'Выберите YouTube или Cloudinary для публикации повторов в Discord. Нажмите «Готово», чтобы хранить повторы только на ПК.')
+  $('guideSignIn').hidden = current.YouTubeConnected
+  $('guideSharing').hidden = step!==5 || !current.Connected || !saved
+  $('guideSharing').querySelector('.guideNote').hidden = current.Live
+  $('googleHelp').hidden = step!==5 || hostPane!=='youtube'
+  if (step===1) renderChecks()
+}
+
+function replayInput() {
+  return {folder:$('folder').value,player:$('player').value}
+}
+async function saveSettings() {
+  return post('/settings',{...replayInput(),example:$('example').value,token:$('token').value})
+}
+async function nextStep() {
+  if (busy) return
+  if (!current.Folder && (guideStep===2 || guideStep===3)) {
+    if (!$('settings').reportValidity()) return
+    if (guideStep===2) {
+      if (!await post('/check-folder',replayInput())) return
+    } else if (!await saveSettings() || !current.Folder) return
+  }
+  showGuide(guideStep===guidePages.length-1?-1:guideStep+1)
+}
+$('guideToggle').onclick = () => showGuide(guideStep<0?0:-1)
+$('guideNext').onclick = nextStep
+$('guideBack').onclick = () => showGuide(!current.Folder && guideStep===5?2:guideStep-1)
+guideButtons.forEach((button,i)=>button.onclick = ()=>showGuide(i))
+$('youtubeGuide').onclick = () => {
+  showGuide(5)
+  $(hostPane==='cloudinary'?'cloudSteps':'googleSteps').open = true
+}
+function render(data) {
+  const languageChanged = current?.Language !== data.Language
+  if (!initialized || current.Connection!==data.Connection) {
+    hostPane = !initialized && returnToGuide?'youtube':data.VideoHost
+    resetCloudForm()
+  }
+  current = data
+  if (languageChanged) applyLanguage()
+  for (const b of languageButtons) {
+    b.disabled = busy
+    b.setAttribute('aria-pressed',b.lang===data.Language)
+  }
+  const {Folder,Player,Example,Sample,Live,Connected,Clips} = data
+  if (!initialized) {
+    $('folder').value = Folder
+    $('player').value = Player
+    $('example').value = Example
+    $('setup').open = !Folder
+    initialized = true
+    if (returnToGuide) showGuide(5)
+    else if (!Folder) showGuide(0)
+  }
+  document.title = (Clips.some(c=>c.Phase==='choose')?tr('Review a clip · ','Проверить клип · '):'')+tr('GSpot · Albion replays','GSpot · Повторы Albion')
+  $('mode').className = 'tag'+(Live?' live':'')
+  $('mode').textContent = !Live?tr('Preview','Просмотр'):data.AutoPost?tr('Auto-post on','Автопост'):tr('Review on','Проверка')
+  $('info').textContent = Folder?Player+' · '+tr('Checking KillBoard '+data.Wait/60+' minutes after each replay, then every minute until matched.',
+    'Проверяем KillBoard через '+data.Wait/60+' мин после повтора, затем каждую минуту до совпадения.'):
+    tr('Connect Discord to check new replays here.','Подключите Discord, чтобы проверять новые повторы.')
+  $('hint').textContent = !Folder?tr('Only MP4s saved after setup appear here. Your existing recordings stay untouched.',
+    'Здесь появятся только MP4, сохранённые после настройки. Прежние записи останутся без изменений.'):
+    data.CaptureMode==='auto'?tr('Keep Albion in front until the replay saves. Use your replay shortcut for assists.',
+      'Не переключайтесь с Albion до сохранения повтора. Ассисты сохраняйте вручную.'):
+    tr('Use your usual NVIDIA Instant Replay shortcut. GSpot keeps watching from the Windows tray when you close this tab.',
+       'Используйте обычное сочетание клавиш NVIDIA Instant Replay. После закрытия вкладки GSpot продолжит работу в трее Windows.')
+  $('empty').hidden = Clips.length>0
+  $('verified').textContent = Sample?tr('Verified · ','Проверено · ')+Sample:''
+  $('token').required = !Folder
+  $('token').placeholder = Folder?tr('Leave blank to keep saved token','Оставьте пустым, чтобы сохранить токен'):tr('Paste your bot token','Вставьте токен бота')
+  $('save').disabled = Live || busy
+  renderCapture(data)
+  renderHosting(data)
+  if (signIn) report('notice',signIn==='connected'?tr('Google sign-in complete.','Вход в Google выполнен.'):tr('Sign-in cancelled. Connection unchanged.','Вход отменён. Канал остался прежним.'))
+  renderSharing(data)
+  renderGuide()
+  report('warning',data.Error)
+  const key = JSON.stringify([Clips,data.Active,data.Progress,data.Connection,data.Language,Math.floor(Date.now()/60000)])
+  if (key !== previous) {
+    $('feed').replaceChildren()
+    Clips.forEach(renderClip)
+    previous = key
+  }
+  updateShare()
+  updateRemoval()
+}
+async function refresh() {
+  try {
+    const r = await fetch('/status')
+    if (!r.ok) throw Error()
+    render(await r.json())
+  } catch {
+    report(guideStep>=0?'guideIssue':'warning',tr('GSpot is offline. Reopen GSpot.exe to continue.','Нет связи с GSpot. Запустите GSpot.exe заново.'))
+  }
+}
+async function post(path, body) {
+  if (busy) return
+  busy = true
+  report('issue','')
+  report('guideIssue','')
+  const hosting = path==='/cloudinary' || path==='/video-host'
+  if (hosting) report('hostIssue','')
+  const captureChange = path === '/capture' || path === '/capture-delay'
+  if (captureChange) captureIssue = ''
+  if (viewer.open) report('videoIssue','')
+  if (removal.open) report('removeIssue','')
+  render(current)
+  if (path === '/settings') {
+    $('save').textContent = tr('Checking Discord…','Проверяем Discord…')
+    if (guideStep===3) $('guideNext').textContent = $('save').textContent
+  }
+  try {
+    const response = await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    if (!response.ok) throw Error(await response.text())
+    const next = await response.json()
+    if (next) location.assign(next)
+    if (path === '/settings') {
+      captureIssue = ''
+      $('token').value = ''
+      $('setup').open = false
+    }
+    return true
+  } catch (e) {
+    const target = removal.open?'removeIssue':viewer.open?'videoIssue':captureChange?'captureError':hosting?'hostIssue':guideStep>=0?'guideIssue':'issue'
+    if (captureChange) captureIssue = e.message
+    report(target,e.message)
+    $(target).scrollIntoView({block:'nearest'})
+  } finally {
+    busy = false
+    $('save').textContent = tr('Check Discord & watch folder','Проверить Discord и отслеживать папку')
+    await refresh()
+  }
+}
+for (const b of languageButtons) {
+  b.onclick = () => {
+    if (b.lang!==current.Language) post('/language',{language:b.lang})
+  }
+}
+$('postAsThread').onchange = () => post('/thread-mode',{preferThread:$('postAsThread').checked})
+function changeAutoPost() {
+  const autoKills = $('autoKills').checked, autoAssists = $('autoAssists').checked
+  const autoPost = $('autoPost').checked && (autoKills || autoAssists)
+  const expands = autoPost && (!current.AutoPost || (autoKills && !current.AutoKills) || (autoAssists && !current.AutoAssists))
+  if (expands) {
+    const roles = autoKills && autoAssists?tr('kills and assists','убийства и ассисты'):
+      autoKills?tr('kills','убийства'):tr('assists','ассисты')
+    const question = current.VideoHost==='cloudinary'?tr(
+      'Auto-post '+roles+' without review?\n\nGSpot will upload full new replays, including manual saves and audio, as public MP4s on Cloudinary. Anyone with the MP4 link can watch or download them. Videos over 100 MB stay in review. This stays on after a restart.',
+      'Публиковать '+roles+' без проверки?\n\nGSpot будет загружать на Cloudinary целые повторы со звуком, включая сохранённые вручную. Любой, у кого есть ссылка на MP4, сможет посмотреть или скачать видео. Видео больше 100 МБ останутся на проверке. Настройка сохранится после перезапуска.'):tr(
+      'Auto-post '+roles+' without review?\n\nGSpot will upload full new replays, including manual saves and recorded audio, to YouTube as unlisted and post the links on Discord. Anyone with a link can watch. This stays on after a restart.',
+      'Публиковать '+roles+' без проверки?\n\nGSpot будет загружать на YouTube новые повторы целиком, со звуком, включая записи, сохранённые вручную. Ссылки появятся в Discord. Видео сможет посмотреть любой, у кого есть ссылка. Настройка сохранится после перезапуска.')
+    if (!confirm(question)) {
+      renderSharing(current)
+      return
+    }
+  }
+  post('/auto-post',{autoPost,autoKills,autoAssists,confirmed:expands,connection:current.Connection})
+}
+for (const option of [$('autoPost'),$('autoKills'),$('autoAssists')]) option.onchange = changeAutoPost
+$('settings').onsubmit = e => {
+  e.preventDefault()
+  if (guideStep>=0) nextStep()
+  else saveSettings()
+}
+for (const b of captureButtons) {
+  b.onclick = () => {
+    const mode = b.dataset.mode
+    if (mode===current.CaptureMode) {
+      captureIssue = ''
+      renderCapture(current)
+      return
+    }
+    const packets = tr('GSpot uses Npcap to read incoming Albion EU events locally. It keeps no packet log. Publisher approval is unconfirmed. This setting stays on until you switch it off.',
+      'GSpot локально читает входящие события Albion EU через Npcap и не сохраняет пакеты. Одобрение издателя не подтверждено. Режим действует до отключения.')
+    if (mode==='test' && !current.CaptureMode && !confirm(tr('Test kill detection without saving replays?','Проверить определение убийств без сохранения повторов?')+'\n\n'+packets)) return
+    if (mode==='auto' && !confirm(tr('Save local replays for '+current.Player+'’s kills?','Сохранять на ПК повторы убийств персонажа '+current.Player+'?')+'\n\n'+packets+'\n\n'+
+      tr('Keep Albion in front until the save. NVIDIA saves the current buffer, including audio, even in Preview. Auto-post has its own setting.',
+         'Не переключайтесь с Albion до сохранения. Даже в режиме просмотра NVIDIA сохранит запись со звуком. Автопубликация включается отдельно.'))) return
+    post('/capture',{captureMode:mode})
+  }
+}
+$('connect').onclick = () => $('file').click()
+$('switch').onclick = () => post('/switch',{fromGuide:guideStep===5})
+const params = new URLSearchParams(location.search)
+const signIn = params.get('youtube')
+const returnToGuide = signIn && params.get('setup')==='youtube'
+if (signIn) history.replaceState(null,'','/')
+$('file').onchange = async () => {
+  const file = $('file').files[0]
+  if (!file) return
+  try {
+    const {client_id,client_secret} = JSON.parse(await file.text()).installed
+    if (!client_id || !client_secret) throw Error()
+    await post('/youtube',{installed:{client_id,client_secret},fromGuide:guideStep===5})
+  } catch {
+    const target = guideStep>=0?'guideIssue':'issue'
+    report(target,tr('Choose the JSON downloaded from Clients for a Google Desktop app.','Выберите JSON приложения Desktop app, скачанный в разделе Clients.'))
+    $(target).scrollIntoView({block:'nearest'})
+  }
+  $('file').value = ''
+}
+$('toggle').onclick = () => {
+  const question = current.Live?
+    tr('Stop sharing, turn off auto-post and skip pending clips? Uploaded videos will stay online.',
+      'Остановить публикацию, отключить автопубликацию и пропустить ожидающие клипы? Уже загруженные видео останутся в сети.'):
+    tr('Enable sharing for new matches? Each clip waits for your review unless you turn on auto-post. Anyone with a link can watch and hear any recorded voice chat.',
+      'Включить публикацию новых совпадений? Пока автопубликация выключена, каждый клип ждёт проверки. Любой, у кого есть ссылка, сможет посмотреть видео и услышать записанный голосовой чат.')
+  if (confirm(question)) post('/mode',{live:!current.Live})
+}
+$('alerts').onclick = async () => { await Notification.requestPermission(); render(current) }
+refresh()
+setInterval(()=>{if (!busy) refresh()},3000)
+</script>
+</body>
+</html>

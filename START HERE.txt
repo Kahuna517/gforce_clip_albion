@@ -1,0 +1,100 @@
+GSpot · Albion Online EU · Windows x64
+
+ENGLISH
+
+Extract the entire ZIP. Keep the capture folder next to GSpot.exe.
+Run GSpot.exe. Choose English in the setup guide. If the browser does
+not open, go to http://127.0.0.1:47816/ while GSpot is running.
+Use Setup guide on the dashboard to reopen the instructions.
+
+1. Choose your language. A new profile starts in Preview with sharing off.
+
+2. Check your PC. The guide links to the downloads you need.
+   For automatic saves, use NVIDIA App with a compatible GPU, .NET Runtime
+   10 for Windows x64 and Npcap with WinPcap API-compatible Mode.
+   FFmpeg is only for trimming. You can continue with manual replays.
+
+3. In Albion EU press Alt+Z, enable Instant Replay and save a sample.
+   Open its folder in File Explorer. Press Alt+D, then Ctrl+C. Paste the
+   path and enter your character name. Use a folder for Albion MP4s only.
+
+4. Even Preview needs a Discord channel with KillBoard#1 EU kill cards.
+   Follow the guide to create a Discord bot. A server admin can add it
+   with the install link. Keep your bot token private. Copy the message
+   link from one EU kill card, verify Discord and check the names.
+
+5. To save kills automatically, follow the NVIDIA instructions in the
+   guide. Test detects kills without saving. Enter the game or change
+   zones once so GSpot can link your character. Choose Auto-save kills
+   when ready and keep Albion in front until the replay saves. Use your
+   NVIDIA shortcut for assists. No AI account or Restocker is needed.
+   Detection reads incoming game events locally. Publisher approval is
+   unconfirmed. Review https://albiononline.com/terms_and_conditions
+
+6. Choose Finish to stay in Preview, or choose a video host to share.
+   Cloudinary works without Google. Copy Cloud name from your dashboard
+   and API key and API secret from Settings → API Keys. Enter them in
+   Video hosting → Cloudinary and click Connect & use Cloudinary.
+   Links are public. Anyone with the link can download the MP4.
+   Trim videos over 100 MB before sharing.
+
+   For YouTube, follow the YouTube setup guide and its Google Cloud
+   links. Choose Desktop app, download the JSON and connect YouTube.
+   Keep your keys and JSON private. Check the host before enabling sharing.
+   Review the first replay and its audio. Auto-post without review shares
+   full eligible recordings, including manual saves and all recorded audio.
+
+Only new MP4s appear in the queue. GSpot checks KillBoard after five
+minutes, then every minute for up to an hour. Closing the browser leaves
+GSpot running in the Windows tray. See README.md for troubleshooting.
+
+РУССКИЙ
+
+Распакуйте весь ZIP. Оставьте папку capture рядом с GSpot.exe.
+Запустите GSpot.exe и выберите «Русский». Если браузер не открылся,
+перейдите на http://127.0.0.1:47816/ при работающем GSpot.
+Кнопка «Настройка» на панели снова открывает инструкцию.
+
+1. Выберите язык. В новом профиле публикация отключена.
+
+2. Проверьте ПК. Для автозаписи нужны NVIDIA App с совместимой
+   видеокартой, .NET Runtime 10 для Windows x64 и Npcap в режиме
+   WinPcap API-compatible Mode. Ссылки есть в программе.
+   FFmpeg нужен только для обрезки видео.
+
+3. В Albion EU нажмите Alt+Z, включите мгновенный повтор и сохраните
+   пробную запись. Откройте её папку в Проводнике. Нажмите Alt+D,
+   затем Ctrl+C. Вставьте путь и укажите имя своего персонажа.
+   Используйте отдельную папку для записей Albion.
+
+4. Даже для просмотра нужен канал Discord с карточками KillBoard#1 EU.
+   Создайте бота по инструкции. Администратору сервера можно отправить
+   ссылку на установку. Токен бота храните в тайне. Скопируйте ссылку
+   на сообщение с одним убийством EU. После проверки сверьте имена.
+
+5. Для автозаписи настройте NVIDIA по инструкции. В режиме «Тест»
+   программа определяет убийства без записи. Войдите в игру или смените
+   локацию для привязки персонажа. Включите «Автозапись убийств».
+   До сохранения повтора не переключайтесь с Albion. Ассисты сохраняйте
+   вручную. Restocker и аккаунт ИИ не нужны.
+   GSpot локально читает входящие события игры. Одобрение издателя
+   не подтверждено. Правила игры https://albiononline.com/terms_and_conditions
+
+6. Нажмите «Готово», чтобы остаться в режиме просмотра, или выберите
+   видеосервис. Для Cloudinary не нужен Google. Скопируйте Cloud name
+   с главной панели, а API key и API secret из Settings → API Keys.
+   Введите их в разделе «Видеосервис» → Cloudinary и нажмите
+   «Подключить и использовать Cloudinary». Ссылки общедоступны.
+   Любой, у кого есть ссылка, сможет скачать MP4. Видео больше 100 МБ
+   нужно обрезать перед публикацией.
+
+   Для YouTube откройте «Как подключить YouTube». Перейдите по ссылкам
+   Google Cloud, выберите Desktop app, скачайте JSON и подключите YouTube.
+   Никому не передавайте ключи и JSON. Перед включением публикации
+   проверьте выбранный сервис и звук в первом клипе.
+   Автопубликация отправляет целиком все подходящие повторы со звуком,
+   в том числе сохранённые вручную.
+
+В очереди появятся только новые MP4. Первая проверка KillBoard пройдёт
+через пять минут, затем каждую минуту в течение часа с момента записи.
+Если закрыть браузер, GSpot продолжит работать в трее Windows.

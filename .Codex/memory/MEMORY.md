@@ -1,6 +1,8 @@
-# GForce
+# GSpot
 
 - Personal Windows project for `git@github.com:Kahuna517/gforce_clip_albion.git`. Keep builds under `dist/`. Push only on explicit request.
 - Preserve the usual NVIDIA replay shortcut. Match Albion EU kills and assists for Kahuna using actual event time and the KillBoard#1 card in the selected Discord channel. The existing channel determines the loot filter. Ask for a choice when matches overlap.
 - The example [event 475299809](https://killboard-1.com/eu/event/475299809) was Kahuna killing BnKaramT with DaunVAtake assisting at 2026-12-20 17:09:41 UTC. The Discord post arrived several minutes later.
-- Start in preview. Live mode uses unlisted YouTube uploads and a separate Discord bot replying to the original message. Keep all credentials on the gaming PC. Tests use simulated services. Check Windows encryption under a signed-in user and confirm timing with a real NVIDIA recording in preview before enabling sharing.
+- Start in preview. Live mode uses unlisted YouTube or public Cloudinary MP4 links and a separate Discord bot posting on the original card. Changing the video account turns off automatic posting. Cloudinary full replays over 100 MB stay in review. Keep all credentials on the gaming PC. Tests use simulated services. Check Windows encryption under a signed-in user and confirm timing with a real NVIDIA recording in preview before enabling sharing.
+- The user authorizes closing the local GSpot app for development without asking again. Prefer Exit GSpot and verify the executable path first. Leave Albion, Restocker and NVIDIA running.
+- [Replay capture](../../ROADMAP.md) uses the separate Npcap reader for the configured character’s lethal Albion EU kills. Ship the capture folder with the tray app. Assists use the manual save shortcut. Spell tracking is deferred. Review is the default. Optional auto-posting shares full new replays with one clear match for the selected kills or assists. The thread preference is global. EN/RU affects only the dashboard, notifications and tray menu.

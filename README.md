@@ -1,62 +1,148 @@
-# GForce · Albion Online EU
+# GSpot · Albion Online EU
 
-Save an NVIDIA Instant Replay with your usual shortcut. GForce finds the KillBoard#1 card for your kill or assist and suggests a short cut around the event. **Every new match waits for you to click Share.** GForce then uploads your selection to YouTube as **unlisted** and replies to that card in Discord. Only kills already posted by KillBoard qualify, so your channel keeps its existing loot filter.
+GSpot can ask NVIDIA to save an Instant Replay after a kill. Your usual replay shortcut still works for kills and assists. GSpot matches the recording to a KillBoard#1 card in your Discord channel. By default, you review a suggested cut and click **Share**. You can also [auto-post full replays](#auto-post-full-replays) for kills, assists or both. GSpot shares the replay on the matching card as an **unlisted YouTube link** or a **public Cloudinary MP4** in Discord’s video player. The channel's existing loot filter still applies.
 
 ## First run on Windows
 
-1. Extract the archive and run `gforce.exe` on your gaming PC. Leave its console window open while playing. The dashboard opens at [127.0.0.1:47816](http://127.0.0.1:47816/).
-2. Paste the path to the folder where NVIDIA saves **Albion replays only**. All new MP4s directly in this folder are eligible, including `.DVR.mp4` files. Existing clips and subfolders are ignored. Check the character name, initially `Kahuna`.
-3. In the [Discord developer portal](https://discord.com/developers/applications), create a separate app. On **Bot**, enable **Message Content Intent** and generate a bot token. Keep it private.
-4. Under **Installation**, use **Guild Install** with the `bot` scope. Open the install link and add the bot to your server. In the kills channel, allow **View Channel**, **Read Message History**, **Send Messages** and **Embed Links**. See [Discord’s bot setup](https://docs.discord.com/developers/quick-start/getting-started).
-5. In Discord, right-click a recent KillBoard#1 EU kill card and choose **Copy Message Link**. Paste the `https://discord.com/channels/…` link and your new bot token into GForce. Click **Check Discord & watch folder**. Check the names on the verified card.
+1. Extract the full ZIP and keep the `capture` folder beside `GSpot.exe`. Run `GSpot.exe`. On a new profile the setup guide opens at [127.0.0.1:47816](http://127.0.0.1:47816/). Choose **English** or **Русский**. Use **Setup guide** on the dashboard to reopen it later.
+2. **PC check** checks for the capture reader, .NET Runtime 10 x64, Npcap with WinPcap support, and FFmpeg. It asks NVIDIA for Instant Replay status. No recording or packet capture starts. You can continue with manual saves. Only trimmed uploads need FFmpeg.
+3. Save a sample replay, then open its folder in File Explorer. Press **Alt+D** and **Ctrl+C**. Paste the path under **Player & folder**, enter your exact Albion EU character name and choose **Check folder**. Use a folder for Albion replays only. All new MP4s directly in this folder are eligible. Earlier recordings and subfolders are ignored.
+4. In the [Discord developer portal](https://discord.com/developers/applications), create a separate app. On **Bot**, enable **Message Content Intent** and generate a bot token. Keep it private.
+5. Under **Installation**, use **Guild Install** with the `bot` scope. Open the install link to add the bot. In the kills channel allow **View Channel** and **Read Message History**. To share links also allow **Send Messages** and **Embed Links**. For [thread sharing](https://docs.discord.com/developers/topics/threads), add **Create Public Threads** and **Send Messages in Threads**. See [Discord’s bot setup](https://docs.discord.com/developers/quick-start/getting-started).
+6. In Discord, right-click a recent KillBoard#1 EU kill card and choose **Copy Message Link**. In the guide paste the `https://discord.com/channels/…` link and your bot token. Click **Verify Discord**. Confirm that the names on the next step match the card.
+7. Follow [capture setup](#save-replays-after-kills) or use your regular replay shortcut. [Video hosting](#enable-sharing) is optional. Choose **Finish** to return to the dashboard.
 
-GForce starts in **Preview**. Save a replay of a kill posted to the channel and check the result before enabling uploads. Preview makes read-only requests to Discord and Albion. It never uploads a clip or sends a reply. Use a browser that can play your MP4 format, such as Chrome for NVIDIA AV1 recordings.
+GSpot starts in **Preview**. Preview reads Discord and Albion to match new replays, with no uploads or posts. Record a fight and check the match before you enable sharing. Use a browser that can play your MP4 format, such as Chrome for NVIDIA AV1 recordings.
+
+## Language and tray icon
+
+Select **EN** or **RU** at the top right of the dashboard. The choice applies to the dashboard, browser notifications and Windows tray menu and is saved on this PC. Generated video titles, Discord posts, thread names and filenames stay the same.
+
+You can close the browser tab while playing. GSpot keeps watching for replays. Click the mint play icon next to the clock to reopen the dashboard. If Windows hides it, check the **^** menu. Running `GSpot.exe` again also opens the dashboard.
+
+Right-click the icon and select **Exit GSpot** to stop monitoring and close the local server. Your settings and queue stay saved for the next launch.
+
+## Save replays after kills
+
+Packet capture starts **Off**, including after upgrading from the screen reader. It works in Preview and when sharing is enabled. Keep the `capture` folder beside `GSpot.exe`. Only automatic detection needs [Npcap](https://npcap.com/guide/npcap-users-guide.html) and the [Windows x64 .NET 10 runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
+
+1. Confirm your character and recording folder. Under **NVIDIA Instant Replay**, select **Test** and enter the game on Albion EU. Look for **Receiving Albion EU events**. If already playing, change zones once. Look for **Kahuna linked** (or your character’s name) before fighting in the Mists. Test detects kills without saving. Switching to Auto-save keeps the link.
+2. Turn on Instant Replay in NVIDIA Overlay. Check the recording folder, duration and audio. GSpot uses the [NVIDIA app’s local server](https://github.com/NVIDIA/skills/blob/main/skills/nvidia-app/references/connection.md) at `127.0.0.1:13508`. [Saving a replay](https://github.com/NVIDIA/skills/blob/main/skills/nvidia-app/references/overlay-capture.md) requires standard MCP access or higher. Your NVIDIA settings and shortcuts stay unchanged.
+3. Use **Time to loot after a kill** to choose how long GSpot waits before saving. The slider runs from 1 to 30 seconds and starts at 15. With a one-minute Instant Replay, that leaves about 45 seconds before the kill and 15 seconds to loot. The estimate uses the last replay’s length. For more time on both sides, increase Instant Replay length in NVIDIA Overlay.
+4. Select **Auto-save kills** and confirm. Keep Albion in front until the save. Switching away cancels it. Rapid kills can share a replay and extend the timer by up to 7 seconds beyond the first kill’s delay. Moving the slider saves the setting for the next fight. A manual save that already covers the fight also counts, even if you are still looting.
+5. Look for **Replay found** and the MP4 name. GSpot checks that the file is readable and spans the kill. If no such file appears within 30 seconds of the request, check the warning, Instant Replay and the recording folder. NVIDIA can include audio and desktop activity in its buffer.
+
+**Use your shortcut for assists.** The reader needs a lethal player death credited to your character. It skips knockdowns, mobs and other players’ kills. The Mists can hide the killer’s name as `PA`. GSpot uses the ID from zone entry to confirm masked kills. It cannot attribute a hidden name without a matching ID.
+
+If the panel keeps waiting for packets while you’re in the world, check the EU server, Npcap permissions and the network adapter. A game update, different server address or unsupported packet format can prevent detection. Use the shortcut if events stop arriving.
+
+The [Statistics Analysis Tool](https://github.com/Triky313/AlbionOnline-StatisticsAnalysis) parser runs locally in `capture\GSpot.Capture.exe`. It checks incoming Albion EU traffic on the game’s UDP ports. It saves no packets and sends nothing to the game. It uses no game pixels, game memory or key presses. The silver estimate still uses text recognition on the Discord card. Publisher approval of GSpot is unconfirmed. Review [Albion’s terms, section 13.3](https://albiononline.com/terms_and_conditions) before enabling packet capture.
+
+GSpot remembers your selection across restarts. A failed startup check leaves capture off and shows a warning. Select **Off** to stop the reader and cancel a pending delay. Changing your character or folder turns capture off as well. **Stop sharing** only affects sharing.
 
 ## Enable sharing
 
-1. In [Google Cloud](https://console.cloud.google.com/), create a project and enable [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com). Configure Google Auth Platform for your account. If the audience is external and the app is in Testing, add yourself as a test user.
-2. In [Clients](https://console.cloud.google.com/auth/clients), create an OAuth client of type **Desktop app** and download the JSON file. Keep it outside the project. [Google’s setup guide](https://developers.google.com/youtube/data/guides/authentication) covers the credentials.
-3. In GForce click **Connect YouTube**, select the JSON file and sign in to the channel you want to use. The app requests upload access only. Google [expires test sign-ins after seven days](https://developers.google.com/identity/protocols/oauth2#expiration) for this scope. Use **Switch channel** to sign in again.
-4. Trimming uses [FFmpeg](https://ffmpeg.org/download.html) with the H.264 (libx264) and AAC encoders. On a new PC, install it with `winget install --id Gyan.FFmpeg --exact` and check `ffmpeg -version` in a new terminal before starting GForce. The ZIP does not include FFmpeg.
-5. Click **Enable sharing** when ready. Only new recordings qualify. [Anyone with an unlisted link can watch and reshare it](https://support.google.com/youtube/answer/157177), including recorded voice chat. Check your NVIDIA audio settings first.
+Open **Video hosting** on the dashboard or **Video sharing** in the setup guide. Choose a service to see its settings. The **In use** line tells you where new uploads will go.
+
+### Cloudinary
+
+1. [Create a free Cloudinary account](https://cloudinary.com/users/register_free) or sign in. Copy your **Cloud name** from the dashboard.
+2. Open [Settings → API Keys](https://console.cloudinary.com/app/settings/api-keys). Copy the **API key** and **API secret** from the same row. You can [generate a separate key pair](https://cloudinary.com/documentation/finding_your_credentials_tutorial) for this PC. Never share your secret or include it in screenshots.
+3. In **Video hosting → Cloudinary**, enter those values and choose **Connect & use Cloudinary**. GSpot [checks the credentials](https://cloudinary.com/documentation/admin_api#ping) without uploading a replay. No Google project is needed.
+4. Confirm the cloud name under **In use**. After sharing your first clip, play the video in Discord and check the file in Cloudinary's Media Library. The editable title is saved as its caption.
+
+**Cloudinary links are public.** Anyone with the direct MP4 link can watch, download or forward the recording. Playback depends on the viewer's browser and the original video format. GSpot uses the [free plan's 100 MB per-video limit](https://cloudinary.com/pricing/compare-plans) for every Cloudinary account. It checks full recordings and the actual size of trimmed files. Larger videos wait for review, even with auto-post enabled. Select a shorter cut or switch hosts. GSpot never switches hosts on its own.
+
+### YouTube
+
+Open **YouTube setup guide**. Use the same Google Cloud project for every step.
+
+1. Make sure your Google account has a [YouTube channel](https://support.google.com/youtube/answer/1646861). Create and select a [Google Cloud project](https://console.cloud.google.com/projectcreate) and enable [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com).
+2. In [Branding](https://console.cloud.google.com/auth/branding), choose **Get started**. Enter the app name and support email. For a personal account choose **External**. Enter your contact email, review the terms and create the app.
+3. In [Audience](https://console.cloud.google.com/auth/audience), under **Test users**, choose **Add users** and save the email you use for YouTube. In [Data Access](https://console.cloud.google.com/auth/scopes), choose **Add or remove scopes**, select `https://www.googleapis.com/auth/youtube.upload` and save. [Google’s consent guide](https://developers.google.com/workspace/guides/configure-oauth-consent) explains these settings.
+4. In [Clients](https://console.cloud.google.com/auth/clients), click **Create client**, select **Desktop app**, name the client and click **Create**. Download the JSON immediately. Keep it private and outside the folder you share with friends. [Google’s upload guide](https://developers.google.com/youtube/data/guides/uploading_a_video) lists the required credentials.
+5. In GSpot choose **Connect YouTube**, select that JSON and sign in to your intended channel. GSpot requests upload access only. For External apps in Testing, [Google expires this access after seven days](https://developers.google.com/identity/protocols/oauth2#expiration). Use **Switch channel** to sign in again.
+
+### Sharing and switching hosts
+
+For trimmed clips install [FFmpeg](https://ffmpeg.org/download.html) with the H.264 (libx264) and AAC encoders. Run `winget install --id Gyan.FFmpeg --exact` in Windows Terminal, then check `ffmpeg -version` in a new terminal and restart GSpot.
+
+Choose **Enable sharing** when ready. Only new recordings qualify. Check your audio first. Anyone with a Cloudinary link or an [unlisted YouTube link](https://support.google.com/youtube/answer/157177) can watch and reshare the replay, including voice chat.
+
+To switch back, choose the saved host and click **Use YouTube** or **Use Cloudinary**. Finish pending uploads or skip their retries first. A successful account change turns auto-post off and sends unfinished failed uploads back to review. Previously uploaded videos keep their links, including when you retry a Discord reply or thread.
+
+## Discord replies and threads
+
+For new Cloudinary shares, GSpot sends the public MP4 URL to [Discord’s Media Gallery](https://docs.discord.com/developers/components/reference#media-gallery) so viewers can play the replay inside a reply or thread. GSpot checks that the public link serves an MP4 before posting. It waits for Discord to report video dimensions before marking the replay shared and archiving the thread. **Open video** on the dashboard still opens the original MP4. YouTube shares and existing Discord messages keep their links.
+
+**Player check at** means the video is already online. About six minutes after the Discord message was sent, GSpot checks it again. If the player is still missing, GSpot verifies the MP4 and refreshes the same bot message once. This step keeps the original link and uses no extra upload or post. The thread stays open until Discord recognizes the video. A missing or changed message needs attention.
+
+Under **Sharing**, **Post as a thread** applies to future manual and automatic shares. Changing the checkbox saves it immediately, even in Preview. It stays set after a restart. Previously queued shares keep their destination.
+
+- **Unticked** (default) posts a normal Discord reply to the matching KillBoard card.
+- **Ticked** puts each replay in a public **🎬 Watch replay** thread attached to its card. GSpot archives the thread and removes its own creation notice. People can still open the thread from the card.
+
+## Auto-post full replays
+
+1. Enable sharing and check the selected video account, the Discord destination and the audio in a sample replay. Keep only Albion replays in the watched folder.
+2. Under **Sharing**, select **Kills**, **Assists** or both. Only **Kills** is preselected. Use your NVIDIA shortcut to save assists. Automatic capture detects personal kills only.
+3. Tick **Auto-post without review** and confirm. It starts off. Once enabled, it stays on across restarts and works with the dashboard closed. Adding a new event type asks for confirmation again.
+
+GSpot uploads the **entire original MP4 with recorded audio** and uses the generated title. This includes manually saved replays and requires no FFmpeg. Anyone with the link can see and hear everything recorded, including background audio.
+
+Only recordings saved after enabling their event type qualify. GSpot needs one matching card and one recording for that fight. Earlier clips, other event types and ambiguous matches stay in review. A clip with no matching card stays local.
+
+Untick **Auto-post without review** to return to manual review. Unstarted automatic shares go back to review. If an upload has already started, GSpot requests cancellation and preserves its progress for a manual retry. Check your video account before retrying. Completed uploads and posts stay online. Changing video accounts or stopping sharing turns auto-post off.
 
 ## Review a fight
 
 1. Click **Watch replay** to play a local recording in the dashboard. Once a match is ready, click **Review & trim** beside the correct kill. In Preview use **Preview cut**.
-2. The gold marker estimates the kill or assist from the EU event time. The suggested cut starts 15 seconds before the marker and ends 5 seconds after it, limited by the recording. The game notification can appear a little later.
+2. The gold marker estimates the kill or assist from the EU event time. The suggested cut starts 15 seconds before the marker and includes the loot time saved with that replay, up to the end of the recording. Assists and clips without a saved kill delay suggest 5 seconds after the marker. The game notification can appear a little later.
 3. Drag either green handle, or pause and use **Set start here** (`I`) and **Set end here** (`O`). Select a handle and press the arrow keys to adjust by 0.1 seconds, or Shift + arrow for one second. **Play cut** stops at your chosen end. **Suggested cut** resets the selection. **Full replay** selects the complete original.
-4. Check the **YouTube title**. GForce keeps both names, adds the killer's and victim's rounded item power (IP) in the same order, and includes the estimated silver value from the matched KillBoard card. You can edit the title before sharing.
-5. Check the duration on **Share** and click it to approve that selection and title. Closing the player uploads nothing. Use **Skip** to dismiss the replay. Already shared recordings are available for local playback without another upload.
+4. Check the **Video title**. GSpot keeps both names, adds the killer's and victim's rounded item power (IP) in the same order, and includes the estimated silver value from the matched KillBoard card. You can edit the title before sharing.
+5. Check the duration and Discord destination beside **Share**. Click **Share** to approve the cut and title. Changing the dashboard setting later leaves approved uploads and retries alone. Closing the player uploads nothing. Use **Skip** to dismiss the replay. You can play shared recordings locally without uploading them again.
 
-For example, the drycha card shows 310,581 silver, so the suggested title is `Albion Online | Kahuna vs drycha | IP 1350 vs 1116 | ~311k silver`. The amount is the card's estimate. Your actual loot may differ.
+The editor shows the full KillBoard estimate. Suggested titles round to the nearest 50,000 silver. For example, 310,581 becomes `300k silver` and 1,160,696 becomes `1.15m silver`. Amounts below 25,000 keep smaller units to avoid rounding to zero. Billions round to the nearest 0.05b. Your actual loot may differ.
 
-GForce uses [Windows text recognition](https://pkg.go.dev/github.com/zn-chen/sysocr) locally to read the two amounts in the card image. It checks the fame value against Albion before using the silver figure. If the image cannot be read or the numbers do not match the expected format, the editor flags the missing estimate. Check the card and enter the value in the title yourself. The description retains the EU event link. Existing YouTube titles stay unchanged.
+GSpot uses [Windows text recognition](https://pkg.go.dev/github.com/zn-chen/sysocr) locally to read the two amounts in the card image. It checks the fame value against Albion before using the silver figure. If the image cannot be read or the numbers do not match the expected format, the editor flags the missing estimate. Check the card and enter the value in the title yourself. GSpot saves the event link in the YouTube description or in Cloudinary metadata. Existing titles stay unchanged.
 
-GForce leaves your original MP4 untouched. A shorter cut is re-encoded as H.264 with the first audio track, if present, in AAC. A temporary copy in `%LOCALAPPDATA%\GForceClipAlbion\trims` is kept while an upload can resume, then removed on success or cancellation. If trimming fails, GForce stops the upload. Selecting the full recording uses the original file.
+GSpot leaves your original MP4 untouched. A shorter cut is re-encoded as H.264 with the first audio track, if present, in AAC. A temporary copy in `%LOCALAPPDATA%\GSpotClipAlbion\trims` is kept while an upload can resume, then removed on success or cancellation. If trimming fails, GSpot stops the upload. Selecting the full recording uses the original file.
+
+## Remove a replay
+
+Click **×** at the top right of a card. **Remove from queue** keeps the original MP4 on your PC. The card stays out of the queue after a rescan or restart. **Skip** still leaves a visible card.
+
+**Remove and delete video…** shows the filename and size. **Permanently delete MP4** deletes the entire original recording, including anything outside your cut. It bypasses the Windows Recycle Bin. If the file is in use, missing or has changed, GSpot keeps the card so you can resolve the problem or remove just the card.
+
+Both choices cancel pending work for that replay and remove its temporary cut. Wait for any active upload or Discord post to finish. Published videos and Discord posts stay online.
 
 ## Switch YouTube channels
 
-Click **Switch channel** and choose the Google account and YouTube channel in Google's sign-in screen. This reuses the saved Desktop app JSON. GForce cannot display the channel name with upload-only access. If Google skips the channel chooser, [check the default YouTube channel](https://support.google.com/youtube/answer/6019090). For another Gmail account, add it to [Audience → Test users](https://console.cloud.google.com/auth/audience) while the app is in Testing.
+Click **Switch channel** and choose the Google account and YouTube channel in Google's sign-in screen. This reuses the saved Desktop app JSON. GSpot cannot display the channel name with upload-only access. If Google skips the channel chooser, [check the default YouTube channel](https://support.google.com/youtube/answer/6019090). For another Gmail account, add it to [Audience → Test users](https://console.cloud.google.com/auth/audience) while the app is in Testing.
 
-Canceling sign-in keeps the previous connection. Finish pending uploads or skip their retries before switching. Failed uploads return to review on a successful switch. Previously uploaded videos stay on their original channel.
+Canceling sign-in keeps the previous connection. Finish pending uploads or skip their retries before switching. Failed uploads return to review on a successful switch. Previously uploaded videos keep their original links.
 
 ## While playing
 
-- GForce gives KillBoard 10 minutes to post. It checks the actual EU event time against the MP4 duration and the file’s last write time, which it treats as the end of the clip. Keep the PC clock synced and leave original files in place. The dashboard shows local time.
-- Every match needs review. When clips overlap, choosing an event removes that event from the other clips. Keep the dashboard tab open for optional browser alerts. GForce checks for missing matches every minute. The search ends one hour after the recording, even during an outage.
-- The watcher keeps scanning during uploads. If a connection drops or a service is temporarily unavailable, GForce retries up to three times, waiting 15, 30 and 60 seconds or longer if the service asks. The dashboard shows the next retry time. **Skip** cancels a scheduled retry.
-- If the clip needs attention, fix the reported issue and use **Retry upload** or **Retry reply**. GForce checks which bytes YouTube received and reuses a saved video. If YouTube says the upload expired, check YouTube Studio for an existing copy first. Retrying an expired upload starts over.
-- Before retrying a reply GForce checks for the same link under the original post. A deleted card, a different bot or a card without exactly one matching EU event blocks the reply.
-- **Stop sharing** cancels pending shares and returns to preview. Already uploaded videos stay on YouTube. Closing the console stops monitoring. Restarting restores the previous mode and queued work. Clips saved while GForce was closed are ignored.
+- GSpot first checks for a KillBoard post 5 minutes after each replay ends. It checks each unmatched replay every minute until it finds a match or the replay is one hour old. A service outage or rate limit can delay checks. The search still ends at one hour.
+- GSpot compares the EU event time with the MP4 duration and the file’s last write time, which it treats as the end of the clip. Keep the PC clock synced and leave original files in place. The dashboard shows local time.
+- When clips overlap, choosing an event removes that event from the other clips. Keep the dashboard tab open for optional browser alerts about clips awaiting review. If you have threads enabled and a card already has one before upload, GSpot returns the clip for review. To post a normal reply, untick **Post as a thread** on the dashboard before approving the clip. Tick it again for future shares.
+- The watcher keeps scanning during uploads. If a connection drops or a service is temporarily unavailable, GSpot retries up to three times, waiting 15, 30 and 60 seconds or longer if the service asks. The dashboard shows the next retry time. **Skip** cancels a scheduled retry.
+- If the clip needs attention, fix the reported issue and use **Retry upload**, **Retry reply** or **Retry thread**. GSpot checks which bytes YouTube received and reuses a saved video. If YouTube says the upload expired, check YouTube Studio for an existing copy first. Retrying an expired YouTube upload starts over. Cloudinary retries send the same file with the same asset ID and cannot overwrite an existing upload.
+- Retries keep the choice you approved for that video. GSpot checks for the same link before posting again. It only resumes its own matching replay thread. A deleted card, a different bot or a card without exactly one matching EU event blocks posting.
+- **Stop sharing** cancels pending shares and returns to preview. Already uploaded videos stay online. **Exit GSpot** in the tray menu stops monitoring. Restarting restores the previous mode and queued work. Clips saved while GSpot was closed are ignored.
 
-Settings, tokens and the queue are protected with [Windows data protection](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata) for your Windows account in `%LOCALAPPDATA%\GForceClipAlbion\state.dpapi`. The executable contains no account credentials.
+Settings, API keys, tokens and the queue are protected with [Windows data protection](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata) for your Windows account in `%LOCALAPPDATA%\GSpotClipAlbion\state.dpapi`. The executable contains no account credentials.
 
 ## Build and test
 
-Use Go 1.26 and FFmpeg on Windows. The tests use simulated services and do not post anything. Run them under a signed-in Windows account for the encrypted storage check.
+Use Go 1.26, the .NET 10 SDK, PowerShell 7 and FFmpeg on Windows x64. Tests use simulated services and synthetic packets. Run under a signed-in Windows account for the encrypted storage check.
 
 ```powershell
 go test ./... -count=1
 go vet ./...
-go build -trimpath -o dist/gforce.exe ./cmd/gforce
+dotnet test capture/Tests/GSpot.Capture.Tests.csproj -c Release
+.\build.ps1
 ```
+
+The build writes the tray app, packet reader, source archive and both release ZIPs under `dist`. The Quick Start ZIP adds the English and Russian `START HERE.txt`. Both versions include the first-launch guide. The GUI build flag keeps the console hidden. The Windows icon resource in `cmd/gspot/icon_windows_amd64.syso` contains the dashboard logo at sizes from 16 to 256 pixels. See `README.md` inside `capture/Source.zip` for reader build instructions and licenses.
