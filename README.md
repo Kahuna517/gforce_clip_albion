@@ -22,6 +22,16 @@ You can close the browser tab while playing. GSpot keeps watching for replays. C
 
 Right-click the icon and select **Exit GSpot** to stop monitoring and close the local server. Your settings and queue stay saved for the next launch.
 
+## Automatic updates
+
+Starting with v0.2.0, use the signed **GSpot-Albion-EU-Quick-Start.zip**. Extract it to its own writable folder on an NTFS drive. Keep `GSpot.exe` and the `capture` folder together. If you have an older copy, exit it from the tray and extract the new ZIP once. Your existing Windows profile carries over.
+
+GSpot checks [GitHub Releases](https://github.com/Kahuna517/gforce_clip_albion/releases) at startup and every six hours while running. **Check for updates** starts a check immediately. GitHub receives the app version and a normal download request. There is no GitHub login. The updater does not send game data, recordings or account keys.
+
+When an update is ready, finish playing or uploading, select **Exit GSpot** from the Windows tray, then reopen `GSpot.exe`. Closing the browser alone leaves the app running. GSpot installs the downloaded files before opening the dashboard. It does not restart in the middle of a session.
+
+GSpot verifies the GitHub download hash and checks the publisher's signature before saving the package and again at launch. Only the files shipped in the Quick Start ZIP are replaced. Keep recordings and personal notes separate from those files. If GitHub is unreachable, use GSpot normally. If verification fails, the current version stays installed. For an installation error, check free space, write access and the `capture` folder before retrying.
+
 ## Save replays after kills
 
 Packet capture starts **Off**, including after upgrading from the screen reader. It works in Preview and when sharing is enabled. Keep the `capture` folder beside `GSpot.exe`. Only automatic detection needs [Npcap](https://npcap.com/guide/npcap-users-guide.html) and the [Windows x64 .NET 10 runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
@@ -145,4 +155,19 @@ dotnet test capture/Tests/GSpot.Capture.Tests.csproj -c Release
 .\build.ps1
 ```
 
-The build writes the tray app, packet reader, source archive and both release ZIPs under `dist`. The Quick Start ZIP adds the English and Russian `START HERE.txt`. Both versions include the first-launch guide. The GUI build flag keeps the console hidden. The Windows icon resource in `cmd/gspot/icon_windows_amd64.syso` contains the dashboard logo at sizes from 16 to 256 pixels. See `README.md` inside `capture/Source.zip` for reader build instructions and licenses.
+A plain `.\build.ps1` writes a development build with updates disabled to `dist\dev`. The Quick Start ZIP adds the English and Russian `START HERE.txt`. Both ZIPs include the first-launch guide. The GUI build flag keeps the console hidden. The Windows icon resource in `cmd/gspot/icon_windows_amd64.syso` contains the dashboard logo at sizes from 16 to 256 pixels. See `README.md` inside `capture/Source.zip` for reader build instructions and licenses.
+
+### Publish a GSpot update
+
+Keep the private signing key outside Git and the distribution folder. Back it up securely. The copy embedded in GSpot is the public verification key. Losing the private key requires distributing a new ZIP manually to establish trust again.
+
+1. Test the changes. Choose a higher stable version such as `v0.2.1`. Build from the project directory with the path to your existing private key.
+
+   ```powershell
+   .\build.ps1 -Version v0.2.1 -SigningKey 'D:\Private\GSpot.p8'
+   ```
+
+2. In [GitHub Releases](https://github.com/Kahuna517/gforce_clip_albion/releases/new), select the matching code and tag it with exactly the same version. Attach **only** `dist\GSpot-Albion-EU-Quick-Start.zip` as produced by the successful build. Keep the filename and ZIP intact. Recompressing can remove its signature.
+3. Publish it as the latest stable release. The repository must be publicly readable for clients to see it. A commit, draft or pre-release will not update clients. To undo a bad release, rebuild the corrected code with a higher version.
+
+The ZIP signature covers the version and the contents of all shipped files. It is checked by GSpot and is separate from Windows Authenticode signing. GitHub lists the SHA-256 digest of uploaded assets in its [release API](https://docs.github.com/en/rest/releases/releases#get-the-latest-release).

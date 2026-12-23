@@ -10,11 +10,13 @@ import (
 	"time"
 
 	"gspot/internal/replay"
+	"gspot/internal/update"
 )
 
 type app struct {
 	mu sync.Mutex
 	state
+	updates              *update.Client
 	saveState            func(*state) error
 	login                login
 	connection, trimDir  string

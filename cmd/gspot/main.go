@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -18,15 +19,23 @@ import (
 
 	"golang.org/x/sys/windows"
 	"gspot/internal/replay"
+	"gspot/internal/update"
 )
 
 const address = "127.0.0.1:47816"
 const origin = "http://" + address
 
+// Only signed release builds enable updates. See build.ps1.
+var version = "dev"
+
 //go:embed index.html
 var page []byte
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "--version" {
+		fmt.Println(version)
+		return
+	}
 	if err := runGSpot(); err != nil {
 		fatalError(err)
 	}
@@ -42,12 +51,39 @@ func runGSpot() error {
 		return fmt.Errorf("cannot open %s. Check whether another copy is running. %w", origin, err)
 	}
 	defer listener.Close()
+	var updates *update.Client
+	if version != "dev" {
+		exe, err := os.Executable()
+		if err != nil {
+			return err
+		}
+		updates, err = update.New(exe, version)
+		if err != nil {
+			return err
+		}
+		exit, err := updates.ApplyPending(func() error {
+			if err := listener.Close(); err != nil {
+				return err
+			}
+			cmd := exec.Command(exe)
+			if err := cmd.Start(); err != nil {
+				return fmt.Errorf("could not launch the update. Reopen GSpot.exe: %w", err)
+			}
+			cmd.Process.Release()
+			return nil
+		})
+		if exit {
+			return err
+		}
+		// Recoverable update failures are shown on the dashboard.
+	}
 	dir, err := prepareProfile(os.Getenv("LOCALAPPDATA"))
 	if err != nil {
 		return fmt.Errorf("cannot open the GSpot profile: %w", err)
 	}
 	path := filepath.Join(dir, "state.dpapi")
 	a := &app{
+		updates:     updates,
 		openPackets: startPacketReader,
 		since:       time.Now(), cache: make(map[int64]replay.Event),
 		trimDir: filepath.Join(dir, "trims"), connection: rand.Text(),
@@ -82,6 +118,9 @@ func (a *app) serve(listener net.Listener, t *tray) error {
 	var jobs sync.WaitGroup
 	var serverErr error
 	jobs.Go(func() { a.run(ctx) })
+	if a.updates != nil {
+		jobs.Go(func() { a.updates.Run(ctx) })
+	}
 	jobs.Go(func() {
 		if err := server.Serve(listener); !errors.Is(err, http.ErrServerClosed) {
 			serverErr = err
@@ -173,6 +212,7 @@ func (a *app) status(w http.ResponseWriter) {
 		"PreferThread": a.PreferThread, "Language": a.Language,
 		"AutoPost": a.AutoPost.enabled(), "AutoKills": a.AutoPost.Kills, "AutoAssists": a.AutoPost.Assists,
 		"CaptureMode": a.CaptureMode, "Capture": capture,
+		"Update":          a.updates.Status(),
 		"PostKillSeconds": a.postKillDelay().Seconds(), "MaxPostKillSeconds": maxPostKillSeconds,
 		"Error": uiMessage(a.Language, strings.TrimSpace(a.scanError+" "+a.pollError)),
 	})
@@ -202,6 +242,10 @@ func (a *app) action(w http.ResponseWriter, r *http.Request) (string, error) {
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 32768)).Decode(&in); err != nil {
 		return "", errors.New("invalid request")
+	}
+	if r.URL.Path == "/updates/check" {
+		a.updates.CheckNow()
+		return "", nil
 	}
 	if r.URL.Path == "/cloudinary" {
 		return "", a.connectCloudinary(r.Context(), in.Cloud, in.Connection)

@@ -7,6 +7,11 @@ Run GSpot.exe. Choose English in the setup guide. If the browser does
 not open, go to http://127.0.0.1:47816/ while GSpot is running.
 Use Setup guide on the dashboard to reopen the instructions.
 
+Updates download automatically from GitHub. Use a writable folder on
+an NTFS drive. When an update is ready, choose Exit GSpot in the Windows
+tray and reopen GSpot.exe. Closing the browser alone keeps GSpot running.
+Your settings and queue stay on this PC.
+
 1. Choose your language. A new profile starts in Preview with sharing off.
 
 2. Check your PC. The guide links to the downloads you need.
@@ -54,6 +59,11 @@ GSpot running in the Windows tray. See README.md for troubleshooting.
 Запустите GSpot.exe и выберите «Русский». Если браузер не открылся,
 перейдите на http://127.0.0.1:47816/ при работающем GSpot.
 Кнопка «Настройка» на панели снова открывает инструкцию.
+
+Обновления скачиваются автоматически с GitHub. Выберите папку с правом
+записи на диске NTFS. Когда обновление будет готово, выберите «Выйти
+из GSpot» в трее Windows и снова запустите GSpot.exe. Закрытие вкладки
+не завершает работу программы. Настройки и очередь сохранятся на ПК.
 
 1. Выберите язык. В новом профиле публикация отключена.
 

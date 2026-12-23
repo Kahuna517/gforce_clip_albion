@@ -8,9 +8,14 @@
 :root{color-scheme:dark;--bg:#0e1014;--panel:#171a20;--border:#2c3039;--ink:#f4f6fb;--muted:#a3acbb;--mint:#74e4c2;--amber:#f9c476}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.53 "Segoe UI",sans-serif}
-header,main{max-width:1180px;margin:auto;padding:0 32px}
+header,main,#updates{max-width:1180px;margin:auto;padding:0 32px}
 header,.row,.actions{display:flex;align-items:center;gap:12px}
 header{height:92px;border-bottom:1px solid var(--border)}
+#updates{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;padding-top:10px;font-size:13px;color:var(--muted)}
+#updates b{font-weight:600;color:#cbd2de}
+#updates [data-state=ready]{color:var(--mint)}
+#updates [data-state=invalid],#updates [data-state=installFailed],#updates [data-state=writeFailed]{color:var(--amber)}
+#updates button{padding-inline:0}
 .brand{font-size:22px;letter-spacing:-.7px;font-weight:700}
 .region{color:var(--muted);border-left:1px solid #444956;padding-left:16px;margin-left:5px}
 .tag{margin-left:auto;background:#292f39;color:#c5cfdf;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600}
@@ -212,6 +217,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 #guideCard #guideChecksNote{margin:0;flex:1}
 #guideCard #notice{margin:0 0 9px}
 @media(max-width:800px){
+  #updates{padding-inline:18px}
   #wizard{grid-template-columns:minmax(0,1fr);gap:16px;max-width:720px}
   #guideNav{flex-direction:row;justify-content:space-between;padding:0;gap:2px}
   #guideNav button{padding:6px;justify-content:center;flex:1}
@@ -249,6 +255,11 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
   <button data-language="ru" lang="ru" aria-label="Русский" aria-pressed="false" disabled>RU</button>
 </div>
 </header>
+<div id="updates" hidden>
+  <b id="appVersion"></b>
+  <span id="updateStatus" role="status"></span>
+  <button class="textButton" id="checkUpdate" data-ru="Проверить обновления">Check for updates</button>
+</div>
 <main id="dashboard">
 <section>
 <h1 data-ru="Очередь повторов">Replay queue</h1>
@@ -1205,7 +1216,35 @@ $('youtubeGuide').onclick = () => {
   showGuide(5)
   $(hostPane==='cloudinary'?'cloudSteps':'googleSteps').open = true
 }
+function renderUpdate(update) {
+  $('updates').hidden = !update || update.State==='disabled'
+  if ($('updates').hidden) return
+  const {Version,State,Next} = update
+  $('appVersion').textContent = 'GSpot '+Version
+  const messages = {
+    checking: tr('Checking GitHub…','Проверяем GitHub…'),
+    current: tr('Up to date','Установлена последняя версия'),
+    downloading: tr('Downloading ','Скачиваем ')+Next+'…',
+    ready: tr(Next+' is ready. Choose Exit GSpot in the Windows tray, then reopen GSpot.exe.',
+              Next+' готова. Выберите «Выйти из GSpot» в трее Windows и снова запустите GSpot.exe.'),
+    unpublished: tr('No public GitHub release found.','На GitHub нет доступного публичного релиза.'),
+    unavailable: tr('Couldn’t reach GitHub. GSpot will check again later.','Нет связи с GitHub. GSpot повторит проверку позже.'),
+    invalid: tr('Update verification failed. This version will stay installed.','Обновление не прошло проверку. Сохранена текущая версия.'),
+    writeFailed: tr('Can’t save the update. Check free space and folder permissions.','Не удалось сохранить обновление. Проверьте место на диске и права на папку.'),
+    installFailed: tr('Couldn’t install the update. Close other copies and check the capture folder and write permissions.',
+                      'Не удалось установить обновление. Закройте другие копии и проверьте папку capture и права на запись.')
+  }
+  const status = $('updateStatus')
+  status.dataset.state = State
+  if (status.textContent!==messages[State]) status.textContent = messages[State]
+  $('checkUpdate').hidden = State==='ready'
+  $('checkUpdate').disabled = busy || State==='checking' || State==='downloading'
+}
 function render(data) {
+  if (current?.Update && current.Update.Version!==data.Update?.Version) {
+    location.reload()
+    return
+  }
   const languageChanged = current?.Language !== data.Language
   if (!initialized || current.Connection!==data.Connection) {
     hostPane = !initialized && returnToGuide?'youtube':data.VideoHost
@@ -1213,6 +1252,7 @@ function render(data) {
   }
   current = data
   if (languageChanged) applyLanguage()
+  renderUpdate(data.Update)
   for (const b of languageButtons) {
     b.disabled = busy
     b.setAttribute('aria-pressed',b.lang===data.Language)
@@ -1311,6 +1351,7 @@ for (const b of languageButtons) {
     if (b.lang!==current.Language) post('/language',{language:b.lang})
   }
 }
+$('checkUpdate').onclick = () => post('/updates/check',{})
 $('postAsThread').onchange = () => post('/thread-mode',{preferThread:$('postAsThread').checked})
 function changeAutoPost() {
   const autoKills = $('autoKills').checked, autoAssists = $('autoAssists').checked

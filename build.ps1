@@ -1,5 +1,21 @@
 #Requires -Version 7.0
+param(
+    [string]$Version = 'dev',
+    [string]$SigningKey
+)
 $ErrorActionPreference = 'Stop'
+
+if ($Version -cne 'dev') {
+    if ($Version -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z') {
+        throw 'Use a stable version such as v0.2.1.'
+    }
+    if (!$SigningKey -or !(Test-Path -LiteralPath $SigningKey -PathType Leaf)) {
+        throw 'A release needs -SigningKey with the path to the private GSpot .p8 file.'
+    }
+    $SigningKey = (Resolve-Path -LiteralPath $SigningKey).Path
+} elseif ($SigningKey) {
+    throw 'Specify -Version vX.Y.Z for a signed release.'
+}
 
 function Write-GSpotArchive([string]$Path, [System.Collections.IDictionary]$Files) {
     $stream = [IO.File]::Create($Path)
@@ -18,12 +34,16 @@ function Write-GSpotArchive([string]$Path, [System.Collections.IDictionary]$File
 Push-Location -LiteralPath $PSScriptRoot
 try {
     $dist = Join-Path $PSScriptRoot 'dist'
+    if ($Version -ceq 'dev') { $dist = Join-Path $dist 'dev' }
     $reader = Join-Path $dist 'capture'
     dotnet publish capture/Reader/GSpot.Capture.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o $reader
     if ($LASTEXITCODE) { throw 'Packet reader build failed' }
 
-    go build -trimpath -ldflags="-H=windowsgui" -o dist/GSpot.exe ./cmd/gspot
+    $app = Join-Path $dist 'GSpot.exe'
+    go build -trimpath -ldflags="-H=windowsgui -X main.version=$Version" -o $app ./cmd/gspot
     if ($LASTEXITCODE) { throw 'Tray app build failed' }
+    $builtVersion = (& $app --version | Out-String).Trim()
+    if ($LASTEXITCODE -or $builtVersion -cne $Version) { throw 'GSpot.exe version check failed' }
 
     $source = Join-Path $PSScriptRoot 'capture'
     $files = [ordered]@{}
@@ -36,7 +56,7 @@ try {
     }
     Write-GSpotArchive (Join-Path $reader 'Source.zip') $files
     $bundle = [ordered]@{
-        'GSpot.exe'                 = Join-Path $dist 'GSpot.exe'
+        'GSpot.exe'                 = $app
         'capture/GSpot.Capture.exe' = Join-Path $reader 'GSpot.Capture.exe'
         'capture/Source.zip'         = Join-Path $reader 'Source.zip'
         'README.md'                  = Join-Path $PSScriptRoot 'README.md'
@@ -46,5 +66,19 @@ try {
     $start = Join-Path $dist 'START HERE.txt'
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'START HERE.txt') -Destination $start -Force
     $bundle['START HERE.txt'] = $start
-    Write-GSpotArchive (Join-Path $dist 'GSpot-Albion-EU-Quick-Start.zip') $bundle
+    $quickStart = Join-Path $dist 'GSpot-Albion-EU-Quick-Start.zip'
+    if ($Version -ceq 'dev') {
+        Write-GSpotArchive $quickStart $bundle
+        Write-Host 'Development build. Automatic updates are disabled.'
+    } else {
+        $unsigned = Join-Path $dist ([IO.Path]::GetRandomFileName())
+        try {
+            Write-GSpotArchive $unsigned $bundle
+            go run ./cmd/signrelease $Version $SigningKey $unsigned $quickStart
+            if ($LASTEXITCODE) { throw 'Release signing failed. Do not publish.' }
+        } finally {
+            if (Test-Path -LiteralPath $unsigned) { Remove-Item -LiteralPath $unsigned }
+        }
+        Write-Host "Signed and verified. Attach $quickStart to GitHub release $Version."
+    }
 } finally { Pop-Location }

@@ -8,3 +8,4 @@
 client_secret*.json
 settings.local.json
 *.dpapi
+*.p8
