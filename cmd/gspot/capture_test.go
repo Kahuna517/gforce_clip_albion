@@ -166,7 +166,7 @@ func TestOneKillPacketStartsOnlyOneSave(t *testing.T) {
 		}
 	}
 	packet(endTime, "Opponent")
-	if !s.Due.Equal(endTime.Add(delay)) || !s.LastRead.Equal(endTime) || s.Victim != "Opponent" {
+	if !s.Due.Equal(endTime.Add(20*time.Second)) || !s.LastRead.Equal(endTime) || s.Victim != "Opponent" {
 		t.Fatal(s)
 	}
 	packet(endTime.Add(time.Second), "Second")
@@ -219,7 +219,7 @@ func TestCaptureWaitsForAftermathAndReview(t *testing.T) {
 		t.Run(want, func(t *testing.T) {
 			dir := t.TempDir()
 			s := detectFight(endTime, 15*time.Second)
-			due := endTime.Add(15 * time.Second)
+			due := endTime.Add(20 * time.Second)
 			if !s.Due.Equal(due) {
 				t.Fatal(s.Due)
 			}
@@ -286,7 +286,7 @@ func TestLongLootDelayUsesScheduledTime(t *testing.T) {
 		t.Fatal("duplicate changed a long timer", s.Due)
 	}
 	s.observe(endTime.Add(18*time.Second), "Second", time.Second)
-	due := endTime.Add(37 * time.Second)
+	due := endTime.Add(48 * time.Second)
 	if !s.Due.Equal(due) {
 		t.Fatal("delay was shortened mid-fight or extended indefinitely", s.Due)
 	}
@@ -297,7 +297,7 @@ func TestLongLootDelayUsesScheduledTime(t *testing.T) {
 		t.Fatal("long delay treated as a missed replay", err)
 	}
 	s.observe(endTime.Add(time.Minute), "Third", time.Second)
-	if !s.Due.Equal(endTime.Add(61 * time.Second)) {
+	if !s.Due.Equal(endTime.Add(80*time.Second)) || s.pending.delay != time.Second {
 		t.Fatal("next fight ignored the new slider value")
 	}
 }
@@ -308,12 +308,146 @@ func TestRapidKillsShareOneSave(t *testing.T) {
 		at := endTime.Add(time.Duration(i+1) * 4 * time.Second)
 		s.observe(at, victim, 5*time.Second)
 		s.observe(at.Add(time.Second/4), victim, 5*time.Second)
-		if !s.pending.first.Equal(endTime) || !s.pending.last.Equal(at) || s.Due.Sub(endTime) != []time.Duration{9 * time.Second, 12 * time.Second}[i] {
+		if !s.pending.first.Equal(endTime) || !s.pending.last.Equal(at) || !s.Due.Equal(at.Add(5*time.Second)) || len(s.pending.victims) != i+2 {
 			t.Fatal("lost the start, last kill or delay limit", s)
 		}
 	}
 	if s.pending.coveredBy(s.Due, 5*time.Second) || !s.pending.coveredBy(s.Due, 60*time.Second) {
 		t.Fatal("must include both ends of a fight")
+	}
+}
+
+func TestDoubleKillsKeepTheLootDelay(t *testing.T) {
+	const delay = 12 * time.Second
+	for _, ms := range []int{10930, 14464, 14717, 19999} {
+		gap := time.Duration(ms) * time.Millisecond
+		t.Run(gap.String(), func(t *testing.T) {
+			dir := t.TempDir()
+			a := testPostApp()
+			a.Settings.Folder = dir
+			a.setAutoPost(true, true, false, endTime.Add(-time.Hour))
+			s := captureSession{replayLength: time.Minute}
+			s.focus(gameWindow())
+			saves := 0
+			mockHTTP(t, func(r *http.Request) *http.Response {
+				switch r.Header.Get("Mcp-Name") {
+				case "nvapp_overlay_get_status":
+					return response(200, replayEnabled)
+				case "nvapp_overlay_capture":
+					saves++
+					return response(200, saveAccepted)
+				}
+				t.Fatal("unexpected action", r.URL)
+				return nil
+			})
+			s.observe(endTime, "First", delay)
+			if !s.Due.Equal(endTime.Add(20 * time.Second)) {
+				t.Fatal("first save leaves no time for a second kill", s.Due)
+			}
+			if err := s.request(t.Context(), dir, endTime.Add(min(gap, delay)), gameWindow); err != nil || saves != 0 {
+				t.Fatal("saved at the old deadline", err, saves)
+			}
+			second := endTime.Add(gap)
+			s.observe(second, "Second", delay)
+			due := second.Add(delay)
+			if !s.Due.Equal(due) {
+				t.Fatal("lost the loot delay after the second kill", s.Due)
+			}
+			if err := s.request(t.Context(), dir, due.Add(-time.Millisecond), gameWindow); err != nil || saves != 0 {
+				t.Fatal("saved before the end of the loot delay", err, saves)
+			}
+			for _, at := range []time.Time{due, due.Add(time.Second)} {
+				if err := s.request(t.Context(), dir, at, gameWindow); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if saves != 1 || len(s.requests) != 1 {
+				t.Fatal("expected one save for the fight", saves, s.requests)
+			}
+			movieAt(t, dir, "double.DVR.mp4", due, 1, 60)
+			a.scan(due.Add(6 * time.Second))
+			if !s.verify(due.Add(6*time.Second), a.Clips) || len(a.Clips) != 1 || a.Clips[0].PostKillSeconds != 12 {
+				t.Fatal("missing or unverified double kill", s, a.Clips)
+			}
+			a.match(due.Add(settle), []replay.Kill{
+				{ID: 2, Message: "222", Time: second, Role: "Kill", Killer: "Kahuna", Victim: "Second"},
+				{ID: 1, Message: "111", Time: endTime, Role: "Kill", Killer: "Kahuna", Victim: "First"},
+			})
+			if c := a.Clips[0]; len(c.Kills) != 2 || c.Kills[0].ID != 1 || c.Phase != "ready" || !c.Automatic || c.trimmed() {
+				t.Fatal("both kill cards must share one full replay", c)
+			}
+		})
+	}
+}
+
+func TestKillAfterSoloSaveStartsANewReplay(t *testing.T) {
+	const delay = 12 * time.Second
+	mockHTTP(t, func(r *http.Request) *http.Response { t.Fatal("duplicate save", r.URL); return nil })
+	dir := t.TempDir()
+	s := detectFight(endTime, delay)
+	firstSave := endTime.Add(20 * time.Second)
+	// A manual save at the deadline also closes the first fight.
+	movieAt(t, dir, "solo.mp4", firstSave, 1, 60)
+	if err := s.request(t.Context(), dir, firstSave, gameWindow); err != nil || len(s.requests) != 1 {
+		t.Fatal("first save did not finish", err, s)
+	}
+	next := firstSave.Add(time.Second)
+	s.observe(next, "Next", delay)
+	if !s.pending.first.Equal(next) || len(s.pending.victims) != 1 || !s.Due.Equal(next.Add(20*time.Second)) {
+		t.Fatal("next kill was folded into a completed fight", s)
+	}
+}
+
+func TestReplayLengthIgnoresBackToBackSaves(t *testing.T) {
+	a := testPostApp()
+	first, next := waiting("full"), waiting("short")
+	first.Duration = 60181 * time.Millisecond
+	next.End = first.End.Add(14047 * time.Millisecond)
+	next.Duration = 13917 * time.Millisecond
+	a.Clips = []*clip{first, next}
+	check := func(length, wait int) {
+		t.Helper()
+		w := request(a, "GET", "/status", nil)
+		var got struct{ ReplaySeconds, DoubleKillWait int }
+		if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil || got.ReplaySeconds != length || got.DoubleKillWait != wait {
+			t.Fatal("wrong replay estimate or wait on the dashboard", got, err)
+		}
+	}
+	check(60, 20)
+	// A later independent recording reflects a change in NVIDIA settings.
+	short := waiting("new length")
+	short.End, short.Duration = endTime.Add(time.Minute), 30*time.Second
+	a.Clips = append(a.Clips, short)
+	check(30, 15)
+	short.Duration = 15 * time.Second
+	check(15, 0)
+	a.Clips = nil
+	check(0, 20)
+}
+
+func TestDoubleKillTimingProtectsFirstKill(t *testing.T) {
+	for _, tc := range []struct {
+		length, delay, firstWait, gap, finalWait int
+	}{
+		{60, 12, 20, 2, 14},
+		{60, 12, 20, 15, 27},
+		{60, 25, 25, 23, 45},
+		{30, 12, 15, 10, 15},
+		{20, 12, 12, 8, 12},
+	} {
+		seconds := func(n int) time.Duration { return time.Duration(n) * time.Second }
+		s := captureSession{replayLength: seconds(tc.length)}
+		s.focus(gameWindow())
+		s.observe(endTime, "First", seconds(tc.delay))
+		if s.Due.Sub(endTime) != seconds(tc.firstWait) {
+			t.Fatal("wrong initial wait", tc, s.Due)
+		}
+		// New settings and estimates must not change an active fight.
+		s.replayLength = 10 * time.Second
+		s.observe(endTime.Add(seconds(tc.gap)), "Second", time.Second)
+		if s.Due.Sub(endTime) != seconds(tc.finalWait) || !s.pending.coveredBy(s.Due, seconds(tc.length)) {
+			t.Fatal("lost the original timer or first kill", tc, s.Due)
+		}
 	}
 }
 

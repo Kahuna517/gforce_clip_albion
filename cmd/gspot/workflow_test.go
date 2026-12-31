@@ -95,7 +95,7 @@ func TestWorkflowWithReplyPermissionFailure(t *testing.T) {
 				t.Fatal("video not saved before Discord reply")
 			}
 			body, _ := io.ReadAll(r.Body)
-			for _, required := range []string{`"content":"https://youtu.be/abc123xyz00"`, `"message_id":"1234"`, `"fail_if_not_exists":true`, `"parse":[]`, `"replied_user":false`, `"enforce_nonce":true`, `"nonce":"abc123xyz00"`} {
+			for _, required := range []string{`"content":"https://youtu.be/abc123xyz00"`, `"message_id":"1234"`, `"fail_if_not_exists":true`, `"parse":[]`, `"replied_user":false`, `"enforce_nonce":true`, `"nonce":"clip-1234"`} {
 				if !strings.Contains(string(body), required) {
 					t.Fatalf("missing %s from %s", required, body)
 				}

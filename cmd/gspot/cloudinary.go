@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"regexp"
 	"strings"
 
@@ -22,7 +23,7 @@ const cloudLimit = 100_000_000
 var (
 	cloudName        = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_-]*$`)
 	errCloudKeys     = errors.New("check the Cloudinary cloud name, API key and API secret")
-	errCloudSize     = errors.New("this video exceeds the Cloudinary limit of 100 MB. Trim the replay before sharing")
+	errCloudSize     = errors.New("Cloudinary accepts up to 100 MB per part. Choose a shorter cut to fit two parts")
 	errCloudResponse = errors.New("Cloudinary did not confirm the MP4 link. Check the Media Library before retrying")
 	errCloudRejected = errors.New("Cloudinary rejected the request. Check the account and upload settings")
 	errCloudWait     = errors.New("wait for pending uploads or skip their retries before changing video accounts")
@@ -156,6 +157,15 @@ func cloudFailure(ctx context.Context, err error) error {
 	return errCloudResponse
 }
 
+func checkCloudinaryVideos(ctx context.Context, videos []string) error {
+	for _, video := range videos {
+		if err := checkCloudinaryVideo(ctx, video); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // Check the public URL itself before asking Discord to load a new player.
 // Only read the MP4 header. Never send Cloudinary or Discord credentials here.
 func checkCloudinaryVideo(ctx context.Context, video string) error {
@@ -199,39 +209,63 @@ func (r *cloudReader) Read(p []byte) (int, error) {
 	return n, err
 }
 
-func (a *app) uploadCloudinary(ctx context.Context, keys cloudinaryKeys, c *clip, file io.ReaderAt, size int64, hash string, progress func(int64)) (string, error) {
+// A lost response must retry the same asset IDs without overwriting them.
+func (a *app) startCloudUpload(c *clip, hash string, split *cloudSplit) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	c.Session, c.UploadHash, c.Split = "replay_"+rand.Text(), hash, split
+	a.persist()
+}
+
+func (a *app) uploadCloudinary(ctx context.Context, keys cloudinaryKeys, c *clip, file *os.File, size int64, hash string) ([]string, error) {
+	if size > 2*cloudLimit {
+		return nil, errCloudSize
+	}
+	if size > cloudLimit {
+		return a.uploadParts(ctx, keys, c, file, hash)
+	}
+	if c.Session == "" {
+		a.startCloudUpload(c, hash, nil)
+	}
+	video, err := keys.uploadFile(ctx, c, file, size, 0, a.uploadProgress(size))
+	return []string{video}, err
+}
+
+func (keys cloudinaryKeys) uploadFile(ctx context.Context, c *clip, file io.ReaderAt, size int64, part int, progress func(int64)) (string, error) {
 	if size > cloudLimit {
 		return "", errCloudSize
+	}
+	id := c.Session
+	if !strings.HasPrefix(id, "replay_") {
+		return "", errHostChanged
 	}
 	cld, err := keys.client()
 	if err != nil {
 		return "", err
 	}
-	k := c.Kills[0]
-	if err := checkTitle(k.Title); err != nil {
+	title := uploadTitle(c.Kills)
+	if err := checkTitle(title); err != nil {
 		return "", err
 	}
-	// A lost response must retry the same asset without overwriting it.
-	if c.Session == "" {
-		a.mu.Lock()
-		c.Session, c.UploadHash = "replay_"+rand.Text(), hash
-		a.persist()
-		a.mu.Unlock()
-	}
-	if !strings.HasPrefix(c.Session, "replay_") {
-		return "", errHostChanged
+	if part != 0 {
+		id += fmt.Sprintf("_part%d", part)
+		title = partDescription(title, part-1, 2)
 	}
 	reader := &cloudReader{Reader: io.NewSectionReader(file, 0, size), progress: progress}
 	escape := strings.NewReplacer(`\`, `\\`, "|", `\|`, "=", `\=`)
+	metadata := api.CldAPIMap{"caption": escape.Replace(title), "killboard": killBoardLink(c.Kills[0].ID)}
+	if len(c.Kills) == 2 {
+		metadata["killboard2"] = killBoardLink(c.Kills[1].ID)
+	}
 	result, err := cld.Upload.Upload(ctx, reader, uploader.UploadParams{
-		PublicID: c.Session, ResourceType: "video", Type: "upload", Overwrite: api.Bool(false),
-		Context: api.CldAPIMap{"caption": escape.Replace(k.Title), "killboard": fmt.Sprintf("https://killboard-1.com/eu/event/%d", k.ID)},
+		PublicID: id, ResourceType: "video", Type: "upload", Overwrite: api.Bool(false),
+		Context: metadata,
 	})
 	if err != nil {
 		return "", cloudFailure(ctx, err)
 	}
-	want := fmt.Sprintf("https://res.cloudinary.com/%s/video/upload/v%d/%s.mp4", keys.Name, result.Version, c.Session)
-	if result.Error.Message != "" || result.PublicID != c.Session || result.ResourceType != "video" || result.Type != "upload" ||
+	want := fmt.Sprintf("https://res.cloudinary.com/%s/video/upload/v%d/%s.mp4", keys.Name, result.Version, id)
+	if result.Error.Message != "" || result.PublicID != id || result.ResourceType != "video" || result.Type != "upload" ||
 		result.Format != "mp4" || int64(result.Bytes) != size || result.Version <= 0 || result.SecureURL != want {
 		return "", errCloudResponse
 	}

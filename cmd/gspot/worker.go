@@ -230,12 +230,16 @@ func (a *app) publishNext(ctx context.Context) {
 	if c.Phase == "skipped" {
 		a.discardUpload(c)
 	} else if err == nil {
-		c.Phase, c.PlayerMessage = "shared", ""
+		c.Phase = "shared"
 	} else if c.autoPostStopped(a.AutoPost) {
 		c.holdAutoPost()
-	} else if errors.Is(err, errCloudSize) {
+	} else if errors.Is(err, errCloudSize) || errors.Is(err, errSplitFailed) {
+		c.Error = err.Error()
+		if c.Split != nil && c.Split.FirstURL != "" {
+			c.Error += " Part 1 is already on Cloudinary. Check the Media Library before sharing again."
+		}
 		a.discardUpload(c)
-		c.Phase, c.Error, c.Automatic, c.Retries = "choose", err.Error(), false, 0
+		c.Phase, c.Automatic, c.Retries = "choose", false, 0
 	} else if errors.Is(err, errThreadTaken) && c.Video == "" && c.Session == "" {
 		// No upload began. Let the player explicitly choose a normal reply.
 		c.Phase, c.Error, c.Automatic = "choose", err.Error(), false
@@ -251,14 +255,9 @@ func (a *app) publishNext(ctx context.Context) {
 func (c *clip) publicationFailed(err error, now time.Time) {
 	c.Phase, c.Error = "failed", err.Error()
 	if pending, ok := errors.AsType[*pendingPlayer](err); ok {
-		if c.PlayerMessage == "" {
-			c.PlayerMessage = pending.id
-			c.Phase, c.RetryAt, c.Retries = "retry", pending.posted.Add(playerRefreshAge), 0
-			c.Error = pending.Error()
-			return
-		}
-		// An edit was already attempted. Only check for its result on retries.
-		err = &temporaryError{error: err}
+		c.Phase, c.RetryAt, c.Retries = "retry", pending.posted.Add(playerRefreshAge), 0
+		c.Error = pending.Error()
+		return
 	}
 	if errors.Is(err, errUploadExpired) || errors.Is(err, errLostCut) {
 		c.Session = ""
@@ -275,68 +274,144 @@ func (c *clip) publicationFailed(err error, now time.Time) {
 }
 
 func (a *app) publish(ctx context.Context, cfg settings, c *clip) error {
-	k := c.Kills[0]
-	if c.PlayerMessage != "" {
-		if !isCloudinaryVideo(c.Video) {
-			return errPlayerChanged
+	resume := c.Video != ""
+	if !resume {
+		// Check every destination before uploading the one shared video.
+		for _, k := range c.Kills {
+			card, err := cfg.verifiedCard(ctx, k)
+			if err != nil {
+				return err
+			}
+			if c.PostAsThread && card.hasThread() {
+				return errThreadTaken
+			}
 		}
-	} else if c.Video == "" {
-		card, err := cfg.verifiedCard(ctx, k)
-		if err != nil {
-			return err
-		}
-		if c.PostAsThread && card.hasThread() {
-			return errThreadTaken
-		}
-		video, err := a.uploadClip(ctx, cfg, c)
+		videos, err := a.uploadClip(ctx, cfg, c)
 		if err != nil {
 			return err
 		}
 		a.mu.Lock()
-		c.Video = video
+		c.Video = videos[0]
+		if len(videos) == 2 {
+			c.SecondVideo = videos[1]
+		}
 		a.discardUpload(c)
 		a.persist()
 		a.mu.Unlock()
-	} else if !c.PostAsThread {
-		posts, err := cfg.botMessages(ctx, k.Time)
+	}
+	return a.shareCards(ctx, cfg, c, resume)
+}
+
+// A slow Discord player on one card must not hold up the other post.
+// Save each result separately so restarting never repeats a finished post.
+func (a *app) shareCards(ctx context.Context, cfg settings, c *clip, resume bool) error {
+	videos := []string{c.Video}
+	if c.SecondVideo != "" {
+		videos = append(videos, c.SecondVideo)
+	}
+	var next *pendingPlayer
+	for i, k := range c.Kills {
+		delivery := &c.cardDelivery
+		if i == 1 {
+			delivery = &c.SecondCard
+		}
+		if delivery.Delivered {
+			continue
+		}
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if delivery.PlayerMessage == "" || !time.Now().Before(delivery.PlayerPosted.Add(playerRefreshAge)) {
+			post := discordPost{Kill: k, Videos: videos, PostAsThread: c.PostAsThread, PlayerMessage: delivery.PlayerMessage}
+			err := cfg.postReplay(ctx, &post, resume)
+			pending, loading := errors.AsType[*pendingPlayer](err)
+			if err != nil && !loading {
+				return err
+			}
+			if loading && delivery.PlayerMessage != "" {
+				// The refresh was already attempted. Only check on retries.
+				return &temporaryError{error: err}
+			}
+			a.mu.Lock()
+			if loading {
+				delivery.PlayerMessage, delivery.PlayerPosted = pending.id, pending.posted
+			} else {
+				*delivery = cardDelivery{Delivered: true}
+			}
+			a.persist()
+			a.mu.Unlock()
+		}
+		if !delivery.Delivered && (next == nil || delivery.PlayerPosted.Before(next.posted)) {
+			next = &pendingPlayer{delivery.PlayerMessage, delivery.PlayerPosted}
+		}
+	}
+	if next != nil {
+		return next
+	}
+	return nil
+}
+
+type discordPost struct {
+	Kill          replay.Kill
+	Videos        []string
+	PostAsThread  bool
+	PlayerMessage string
+}
+
+func (s settings) postReplay(ctx context.Context, post *discordPost, resume bool) error {
+	k := post.Kill
+	if post.PlayerMessage != "" {
+		if !isCloudinaryVideo(post.Videos[0]) {
+			return errPlayerChanged
+		}
+	} else if resume && !post.PostAsThread {
+		posts, err := s.botMessages(ctx, k.Time)
 		if err != nil {
 			return err
 		}
 		for _, m := range posts {
-			if m.Reference.ID == k.Message && m.matchesReplay(c.Video) {
-				return cfg.waitForPlayer(ctx, m, c.Video)
+			if m.Reference.ID == k.Message && m.matchesReplay(post.Videos) {
+				return s.waitForPlayer(ctx, m, post.Videos)
 			}
 		}
 	}
-	card, err := cfg.verifiedCard(ctx, k)
+	card, err := s.verifiedCard(ctx, k)
 	if err != nil {
 		return err
 	}
-	if isCloudinaryVideo(c.Video) && c.PlayerMessage == "" && (!c.PostAsThread || !card.hasThread()) {
-		if err := checkCloudinaryVideo(ctx, c.Video); err != nil {
+	if isCloudinaryVideo(post.Videos[0]) && post.PlayerMessage == "" && (!post.PostAsThread || !card.hasThread()) {
+		if err := checkCloudinaryVideos(ctx, post.Videos); err != nil {
 			return err
 		}
 	}
-	if c.PostAsThread {
-		return cfg.shareThread(ctx, card, c)
+	if post.PostAsThread {
+		return s.shareThread(ctx, card, post)
 	}
-	if c.PlayerMessage != "" {
-		bot, err := cfg.botID(ctx)
+	if post.PlayerMessage != "" {
+		bot, err := s.botID(ctx)
 		if err != nil {
 			return err
 		}
-		return cfg.refreshPlayer(ctx, c, bot)
+		return s.refreshPlayer(ctx, post, bot)
 	}
-	return cfg.reply(ctx, k, c.Video)
+	return s.reply(ctx, k, post.Videos)
 }
 
-func (a *app) uploadClip(ctx context.Context, cfg settings, c *clip) (string, error) {
+func (a *app) uploadProgress(size int64) func(int64) {
+	return func(n int64) {
+		a.mu.Lock()
+		a.progress = int(n * 100 / size)
+		a.mu.Unlock()
+	}
+}
+
+func (a *app) uploadClip(ctx context.Context, cfg settings, c *clip) ([]string, error) {
 	if !c.validCut(c.Cut) {
-		return "", errors.New("review the recording before uploading")
+		return nil, errors.New("review the recording before uploading")
 	}
 	source, err := c.open(cfg.Folder)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	defer source.Close()
 	file, size, hash := source, c.Size, ""
@@ -346,7 +421,7 @@ func (a *app) uploadClip(ctx context.Context, cfg settings, c *clip) (string, er
 		a.mu.Unlock()
 		file, size, hash, err = a.openTrim(ctx, source, c)
 		if err != nil {
-			return "", err
+			return nil, err
 		}
 		defer file.Close()
 		a.mu.Lock()
@@ -356,28 +431,24 @@ func (a *app) uploadClip(ctx context.Context, cfg settings, c *clip) (string, er
 	a.mu.Lock()
 	google, cloud, useCloudinary := a.Google, a.Cloud, a.UseCloudinary
 	a.mu.Unlock()
-	progress := func(n int64) {
-		a.mu.Lock()
-		a.progress = int(n * 100 / size)
-		a.mu.Unlock()
-	}
 	if useCloudinary {
-		return a.uploadCloudinary(ctx, cloud, c, file, size, hash, progress)
+		return a.uploadCloudinary(ctx, cloud, c, file, size, hash)
 	}
 	t, err := google.token(ctx, url.Values{"grant_type": {"refresh_token"}, "refresh_token": {google.Refresh}})
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	resume := c.Session != ""
 	if !resume {
-		session, err := startUpload(ctx, t.Access, c.Kills[0], size)
+		session, err := startUpload(ctx, t.Access, c.Kills, size)
 		if err != nil {
-			return "", fmt.Errorf("start upload: %w", err)
+			return nil, fmt.Errorf("start upload: %w", err)
 		}
 		a.mu.Lock()
 		c.Session, c.UploadHash = session, hash
 		a.persist()
 		a.mu.Unlock()
 	}
-	return upload(ctx, c.Session, t.Access, file, size, resume, progress)
+	video, err := upload(ctx, c.Session, t.Access, file, size, resume, a.uploadProgress(size))
+	return []string{video}, err
 }

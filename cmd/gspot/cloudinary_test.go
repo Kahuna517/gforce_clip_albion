@@ -214,14 +214,14 @@ func TestCloudinaryFullReplayAndDiscordRetry(t *testing.T) {
 	}
 }
 
-func TestCloudinarySizeReturnsToReview(t *testing.T) {
+func TestCloudinarySizeBeyondTwoPartsReturnsToReview(t *testing.T) {
 	a := testPostApp()
 	a.UseCloudinary, a.Cloud, a.Settings.Folder = true, testCloud, t.TempDir()
 	path := movie(t, a.Settings.Folder, "limit.mp4")
 	a.scan(endTime.Add(time.Minute))
 	c := a.Clips[0]
 	size := c.Size
-	c.Size = cloudLimit + 1
+	c.Size = 2*cloudLimit + 1
 	a.setAutoPost(true, true, false, endTime.Add(-time.Minute))
 	k := testPostEvent("Kill")
 	a.match(endTime.Add(settle), []replay.Kill{k})
@@ -232,15 +232,17 @@ func TestCloudinarySizeReturnsToReview(t *testing.T) {
 	if a.choose(c.ID, k.ID, full, "Large") != errCloudSize {
 		t.Fatal("oversize manual upload")
 	}
-	if _, err := a.uploadCloudinary(t.Context(), testCloud, c, nil, c.Size, "", nil); !errors.Is(err, errCloudSize) || c.Session != "" {
+	if _, err := a.uploadCloudinary(t.Context(), testCloud, c, nil, c.Size, ""); !errors.Is(err, errCloudSize) || c.Session != "" {
 		t.Fatal("actual file size not checked")
 	}
 	if err := a.choose(c.ID, k.ID, &cut{5000, 15000}, "Short"); err != nil {
 		t.Fatal("could not trim", err)
 	}
-	c.Phase, c.Size = "choose", cloudLimit
-	if err := a.choose(c.ID, k.ID, full, "At limit"); err != nil {
-		t.Fatal(err)
+	for _, bytes := range []int64{cloudLimit, cloudLimit + 1, 2 * cloudLimit} {
+		c.Phase, c.Size = "choose", bytes
+		if err := a.choose(c.ID, k.ID, full, "Full replay"); err != nil {
+			t.Fatal("manual share blocked at", bytes, err)
+		}
 	}
 	c.Size = size
 	mockHTTP(t, func(r *http.Request) *http.Response {
@@ -267,7 +269,8 @@ func TestCloudinaryRejectsWrongDeliveryLink(t *testing.T) {
 		id, data := readCloudUpload(t, r)
 		return response(200, strings.Replace(cloudResult(id, len(data)), "res.cloudinary.com/", "res.cloudinary.com@elsewhere.invalid/", 1))
 	})
-	link, err := a.uploadCloudinary(t.Context(), testCloud, c, strings.NewReader("sample"), 6, "", func(int64) {})
+	a.startCloudUpload(c, "", nil)
+	link, err := testCloud.uploadFile(t.Context(), c, strings.NewReader("sample"), 6, 0, func(int64) {})
 	if link != "" || err != errCloudResponse {
 		t.Fatal("untrusted URL reached Discord")
 	}
@@ -276,7 +279,7 @@ func TestCloudinaryRejectsWrongDeliveryLink(t *testing.T) {
 func TestCloudinaryThreadWithExistingVideo(t *testing.T) {
 	a := testPostApp()
 	video := cloudLink("replay_thread")
-	c := &clip{recording: recording{Video: video, PostAsThread: true}}
+	c := &discordPost{Videos: []string{video}, PostAsThread: true}
 	thread := replayThread{ID: "1234", OwnerID: "99"}
 	posted := cloudGalleryPost(video, true, true)
 	posts := 0
@@ -320,7 +323,7 @@ func TestRejectOtherDiscordGalleries(t *testing.T) {
 		if err := json.Unmarshal([]byte(`{"flags":32768,"components":[`+components+`]}`), &m); err != nil {
 			t.Fatal(err)
 		}
-		if m.matchesReplay(video) {
+		if m.matchesReplay([]string{video}) {
 			t.Fatal("unexpected gallery matched this replay", components)
 		}
 	}

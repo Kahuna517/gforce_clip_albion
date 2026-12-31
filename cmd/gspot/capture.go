@@ -17,7 +17,8 @@ const (
 	autoSave               = "auto"
 	defaultPostKillSeconds = 15
 	maxPostKillSeconds     = 30
-	maxKillExtension       = 7 * time.Second
+	doubleKillWindow       = 20 * time.Second
+	fightLead              = 15 * time.Second
 	saveGrace              = 10 * time.Second
 	saveTimeout            = 30 * time.Second
 )
@@ -31,6 +32,33 @@ func (s *state) postKillDelay() time.Duration {
 	return time.Duration(seconds) * time.Second
 }
 
+// Adjacent NVIDIA saves may only contain footage since the previous save.
+// Use the latest recording that started independently to estimate the buffer.
+func (s *state) replayLength() time.Duration {
+	for i := len(s.Clips) - 1; i >= 0; i-- {
+		c := s.Clips[i]
+		if c.Duration <= 0 {
+			continue
+		}
+		if i > 0 {
+			prev := s.Clips[i-1]
+			start := c.End.Add(-c.Duration)
+			if prev.Duration > 0 && start.Sub(prev.End).Abs() < time.Second {
+				continue
+			}
+		}
+		return c.Duration.Truncate(time.Second)
+	}
+	return 0
+}
+
+func doubleKillWait(length time.Duration) time.Duration {
+	if length == 0 {
+		return doubleKillWindow
+	}
+	return min(doubleKillWindow, max(0, length-fightLead))
+}
+
 type captureStatus struct {
 	Listening, Watching, Linked bool
 	LastRead, Last, Due         time.Time `json:",omitzero"`
@@ -39,7 +67,21 @@ type captureStatus struct {
 
 type fight struct {
 	first, last, deadline time.Time
-	delay                 time.Duration
+	delay, replayLength   time.Duration
+	victims               []string
+}
+
+func (f fight) saveAt() time.Time {
+	if len(f.victims) == 1 {
+		return f.first.Add(max(f.delay, doubleKillWait(f.replayLength)))
+	}
+	// Restart the loot timer on each distinct kill. Keep the start of the
+	// fight in the buffer even when a longer chain keeps extending it.
+	limit := doubleKillWindow + f.delay
+	if f.replayLength > 0 {
+		limit = max(f.delay, f.replayLength-fightLead)
+	}
+	return f.first.Add(min(f.last.Sub(f.first)+f.delay, limit))
 }
 
 // Keep the game connection (and its zone identity) across mode changes.
@@ -63,10 +105,11 @@ func (f fight) coveredBy(end time.Time, duration time.Duration) bool {
 
 type captureSession struct {
 	captureStatus
-	window   windows.HWND
-	recent   map[string]time.Time
-	pending  fight
-	requests []fight
+	window       windows.HWND
+	replayLength time.Duration
+	recent       map[string]time.Time
+	pending      fight
+	requests     []fight
 }
 
 // A failed startup check leaves capture off until the player enables it again.
@@ -193,14 +236,11 @@ func (s *captureSession) observe(at time.Time, name string, delay time.Duration)
 	}
 	if s.Due.IsZero() {
 		// Moving the slider affects the next fight, never a running timer.
-		s.pending = fight{first: at, delay: delay}
+		s.pending = fight{first: at, delay: delay, replayLength: s.replayLength}
 	}
 	s.pending.last = at
-	// Rapid kills can add up to seven seconds beyond the chosen delay.
-	s.Due = at.Add(s.pending.delay)
-	if limit := s.pending.first.Add(s.pending.delay + maxKillExtension); s.Due.After(limit) {
-		s.Due = limit
-	}
+	s.pending.victims = append(s.pending.victims, name)
+	s.Due = s.pending.saveAt()
 	s.Result = "Keep Albion in front until the save."
 }
 
@@ -288,6 +328,9 @@ func (s *captureSession) verify(now time.Time, clips []*clip) (changed bool) {
 				name = c.Name
 				// Keep the suggested cut tied to the delay used for this replay.
 				c.PostKillSeconds = int(f.delay / time.Second)
+				if len(f.victims) > 1 {
+					c.DetectedVictims = f.victims
+				}
 				changed = true
 				break
 			}
@@ -353,8 +396,9 @@ func (a *app) watchKills(ctx context.Context, folder string, events <-chan packe
 		a.mu.Lock()
 		mode := a.saving
 		var delay time.Duration
-		if mode != nil && event.At >= mode.since.UnixMilli() {
+		if mode != nil && event.Type == "kill" && event.At >= mode.since.UnixMilli() {
 			delay = a.postKillDelay()
+			s.replayLength = a.replayLength()
 		}
 		a.mu.Unlock()
 		if ctx.Err() != nil {

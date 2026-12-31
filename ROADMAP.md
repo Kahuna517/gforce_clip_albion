@@ -12,10 +12,11 @@
 
 ### Replay flow
 
-1. On a personal kill, wait for the **Time to loot after a kill** delay (1–30 seconds, initially 15) and ask NVIDIA to save the buffered replay. Keep the chosen delay with the replay for the suggested cut.
-2. Ignore duplicate death events. Group rapid kills and check whether a completed MP4 covers the fight. Show a warning if it does not. Use EU event times for individual markers at review.
+1. On a personal kill, allow 20 seconds for a second kill when the buffer permits. Restart the **Time to loot after the last kill** delay on a distinct follow-up kill and ask NVIDIA to save once. Keep the chosen delay with the replay for the suggested cut.
+2. Ignore duplicate death events. Verify the completed MP4 spans the fight and keep the detected victim names with a grouped replay. Use EU event times for both markers at review.
 3. Let the existing folder watcher match the MP4 against Albion EU and the selected Discord channel's KillBoard card. Keep the channel's loot filter. Unmatched clips stay local.
-4. Default to review with a suggested cut and editable title. If the player enabled auto-posting for this event type before the recording was saved, a single clear match can publish the full replay using the generated title. Apply the global Discord reply or thread setting to both flows.
+4. Default to review with a suggested cut and editable title. With auto-post enabled before recording, a single clear match can publish on its card. A confirmed double kill reuses the same replay on both cards and tracks each Discord reply or thread separately.
+5. Split Cloudinary videos over 100 MB into two playable MP4s. Validate both sizes, keep each confirmed upload on retry and post both parts together in order.
 
 ### Live check
 

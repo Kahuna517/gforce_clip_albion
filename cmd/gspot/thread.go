@@ -43,7 +43,7 @@ func (s settings) botID(ctx context.Context) (string, error) {
 
 // Discord gives a public thread the ID of its starter message. After a lost
 // response or a restart, continue only in this bot's thread on this card.
-func (s settings) shareThread(ctx context.Context, card message, c *clip) error {
+func (s settings) shareThread(ctx context.Context, card message, c *discordPost) error {
 	if card.ChannelID != s.Channel || card.ID == "" || card.Timestamp.IsZero() {
 		return errors.New("cannot identify the KillBoard message for this thread")
 	}
@@ -89,11 +89,11 @@ func (s settings) shareThread(ctx context.Context, card message, c *clip) error 
 	return nil
 }
 
-func (s settings) postInThread(ctx context.Context, thread replayThread, c *clip, resume bool) error {
-	video := c.Video
+func (s settings) postInThread(ctx context.Context, thread replayThread, c *discordPost, resume bool) error {
+	videos := c.Videos
 	path := "/channels/" + thread.ID + "/messages"
 	isReplay := func(m message) bool {
-		return m.ID != "" && m.Type == 0 && m.ChannelID == thread.ID && m.Author.Bot && m.Author.ID == thread.OwnerID && m.matchesReplay(video)
+		return m.ID != "" && m.Type == 0 && m.ChannelID == thread.ID && m.Author.Bot && m.Author.ID == thread.OwnerID && m.matchesReplay(videos)
 	}
 	if resume {
 		var messages []message
@@ -120,13 +120,13 @@ func (s settings) postInThread(ctx context.Context, thread replayThread, c *clip
 			}
 		}
 		if found.ID != "" {
-			return s.waitForPlayer(ctx, found, video)
+			return s.waitForPlayer(ctx, found, videos)
 		}
 		if thread.Meta.Archived {
 			return errors.New("the archived thread has no matching replay. GSpot left it alone")
 		}
 	}
-	body := replayMessage(video, "clip-"+thread.ID, suppressNotifications)
+	body := replayMessage(videos, "clip-"+thread.ID, suppressNotifications)
 	var posted message
 	if err := s.discord(ctx, "POST", path, body, &posted); err != nil {
 		return err
@@ -134,7 +134,7 @@ func (s settings) postInThread(ctx context.Context, thread replayThread, c *clip
 	if !isReplay(posted) {
 		return errors.New("Discord did not confirm the replay in the selected thread")
 	}
-	return s.waitForPlayer(ctx, posted, video)
+	return s.waitForPlayer(ctx, posted, videos)
 }
 
 // Older cards can produce a separate type-18 system notice in the parent.

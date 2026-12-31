@@ -173,17 +173,22 @@ func (s settings) kills(ctx context.Context, since time.Time, cache map[int64]re
 		return nil, err
 	}
 	var kills []replay.Kill
-	seen := make(map[int64]bool)
+	seen := make(map[int64]int)
 	for _, m := range posts {
 		if m.Author.ID != s.Author {
 			continue
 		}
 		ids := m.eventIDs()
-		if len(ids) != 1 || seen[ids[0]] {
+		if len(ids) != 1 {
 			continue
 		}
 		id := ids[0]
-		seen[id] = true
+		if i, ok := seen[id]; ok {
+			if kills[i].Message != m.ID {
+				kills[i].MultipleCards = true
+			}
+			continue
+		}
 		e, cached := cache[id]
 		if !cached {
 			e, err = albionEvent(ctx, id)
@@ -196,6 +201,7 @@ func (s settings) kills(ctx context.Context, since time.Time, cache map[int64]re
 				e.CardSilver = cardSilver(ctx, m, id, e.TotalVictimKillFame)
 				k.Silver = e.CardSilver
 			}
+			seen[id] = len(kills)
 			kills = append(kills, k)
 		}
 		cache[id] = e
@@ -227,22 +233,32 @@ func videoURL(video string) string {
 	return "https://youtu.be/" + video
 }
 
-func replayGallery(video, description string) []discordComponent {
-	item := galleryItem{Description: description}
-	item.Media.URL = video
-	return []discordComponent{{Type: mediaGalleryType, Items: []galleryItem{item}}}
+func partDescription(description string, index, count int) string {
+	if count == 1 {
+		return description
+	}
+	return fmt.Sprintf("%s · Part %d of %d", description, index+1, count)
 }
 
-func replayMessage(video, nonce string, flags int) map[string]any {
+func replayGallery(videos []string, description string) []discordComponent {
+	items := make([]galleryItem, len(videos))
+	for i, video := range videos {
+		items[i].Media.URL = video
+		items[i].Description = partDescription(description, i, len(videos))
+	}
+	return []discordComponent{{Type: mediaGalleryType, Items: items}}
+}
+
+func replayMessage(videos []string, nonce string, flags int) map[string]any {
 	body := map[string]any{
 		"allowed_mentions": map[string]any{"parse": []string{}, "replied_user": false},
 		"nonce":            nonce, "enforce_nonce": true,
 	}
-	if isCloudinaryVideo(video) {
-		body["components"] = replayGallery(video, replayDescription)
+	if isCloudinaryVideo(videos[0]) {
+		body["components"] = replayGallery(videos, replayDescription)
 		flags |= componentsV2
 	} else {
-		body["content"] = videoURL(video)
+		body["content"] = videoURL(videos[0])
 	}
 	if flags != 0 {
 		body["flags"] = flags
@@ -250,22 +266,30 @@ func replayMessage(video, nonce string, flags int) map[string]any {
 	return body
 }
 
-func (m message) matchesReplay(video string) bool {
+func (m message) matchesReplay(videos []string) bool {
 	if len(m.Components) == 0 {
 		// YouTube and earlier Cloudinary shares used plain links.
-		return m.Content == videoURL(video)
+		return len(videos) == 1 && m.Content == videoURL(videos[0])
 	}
 	// Discord fills in video dimensions later. The source URL is available immediately.
-	if !isCloudinaryVideo(video) || m.Content != "" || m.Flags&componentsV2 == 0 || len(m.Components) != 1 {
+	if m.Content != "" || m.Flags&componentsV2 == 0 || len(m.Components) != 1 {
 		return false
 	}
 	gallery := m.Components[0]
-	return gallery.Type == mediaGalleryType && len(gallery.Items) == 1 && gallery.Items[0].Media.URL == video
+	if gallery.Type != mediaGalleryType || len(videos) == 0 || len(gallery.Items) != len(videos) {
+		return false
+	}
+	for i, video := range videos {
+		if !isCloudinaryVideo(video) || gallery.Items[i].Media.URL != video {
+			return false
+		}
+	}
+	return true
 }
 
 // A gallery can have a proxy URL while Discord still reports a 0x0 video.
 // Only close the thread after this same message has video metadata.
-func (s settings) waitForPlayer(ctx context.Context, posted message, video string) error {
+func (s settings) waitForPlayer(ctx context.Context, posted message, videos []string) error {
 	if len(posted.Components) == 0 {
 		return nil // Plain links have no player to check.
 	}
@@ -276,7 +300,7 @@ func (s settings) waitForPlayer(ctx context.Context, posted message, video strin
 	current := posted
 	for attempt := 0; ; attempt++ {
 		if current.ID != posted.ID || current.ChannelID != posted.ChannelID || current.Author != posted.Author ||
-			current.Reference.ID != posted.Reference.ID || len(current.Components) != 1 || !current.matchesReplay(video) {
+			current.Reference.ID != posted.Reference.ID || len(current.Components) != 1 || !current.matchesReplay(videos) {
 			return errors.New("the Discord replay message changed while the player was loading")
 		}
 		if current.playerReady() {
@@ -297,22 +321,19 @@ func (s settings) waitForPlayer(ctx context.Context, posted message, video strin
 	}
 }
 
-func (s settings) reply(ctx context.Context, k replay.Kill, video string) error {
-	nonce := video
-	if isCloudinaryVideo(video) {
-		nonce = "clip-" + k.Message
-	}
-	body := replayMessage(video, nonce, 0)
+func (s settings) reply(ctx context.Context, k replay.Kill, videos []string) error {
+	// The same video can be posted on two different cards in succession.
+	body := replayMessage(videos, "clip-"+k.Message, 0)
 	body["message_reference"] = map[string]any{"message_id": k.Message, "fail_if_not_exists": true}
-	if !isCloudinaryVideo(video) {
+	if !isCloudinaryVideo(videos[0]) {
 		return s.discord(ctx, "POST", s.messagesPath(), body, nil)
 	}
 	var posted message
 	if err := s.discord(ctx, "POST", s.messagesPath(), body, &posted); err != nil {
 		return err
 	}
-	if posted.ChannelID != s.Channel || posted.Reference.ID != k.Message || !posted.matchesReplay(video) {
+	if posted.ChannelID != s.Channel || posted.Reference.ID != k.Message || !posted.matchesReplay(videos) {
 		return errors.New("Discord did not confirm the replay on the selected KillBoard post")
 	}
-	return s.waitForPlayer(ctx, posted, video)
+	return s.waitForPlayer(ctx, posted, videos)
 }

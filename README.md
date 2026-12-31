@@ -5,7 +5,7 @@ GSpot can ask NVIDIA to save an Instant Replay after a kill. Your usual replay s
 ## First run on Windows
 
 1. Extract the full ZIP and keep the `capture` folder beside `GSpot.exe`. Run `GSpot.exe`. On a new profile the setup guide opens at [127.0.0.1:47816](http://127.0.0.1:47816/). Choose **English** or **Русский**. Use **Setup guide** on the dashboard to reopen it later.
-2. **PC check** checks for the capture reader, .NET Runtime 10 x64, Npcap with WinPcap support, and FFmpeg. It asks NVIDIA for Instant Replay status. No recording or packet capture starts. You can continue with manual saves. Only trimmed uploads need FFmpeg.
+2. **PC check** checks for the capture reader, .NET Runtime 10 x64, Npcap with WinPcap support, and FFmpeg. It asks NVIDIA for Instant Replay status. No recording or packet capture starts. You can continue with manual saves. FFmpeg is needed for trimming and for splitting Cloudinary uploads over 100 MB.
 3. Save a sample replay, then open its folder in File Explorer. Press **Alt+D** and **Ctrl+C**. Paste the path under **Player & folder**, enter your exact Albion EU character name and choose **Check folder**. Use a folder for Albion replays only. All new MP4s directly in this folder are eligible. Earlier recordings and subfolders are ignored.
 4. In the [Discord developer portal](https://discord.com/developers/applications), create a separate app. On **Bot**, enable **Message Content Intent** and generate a bot token. Keep it private.
 5. Under **Installation**, use **Guild Install** with the `bot` scope. Open the install link to add the bot. In the kills channel allow **View Channel** and **Read Message History**. To share links also allow **Send Messages** and **Embed Links**. For [thread sharing](https://docs.discord.com/developers/topics/threads), add **Create Public Threads** and **Send Messages in Threads**. See [Discord’s bot setup](https://docs.discord.com/developers/quick-start/getting-started).
@@ -38,9 +38,13 @@ Packet capture starts **Off**, including after upgrading from the screen reader.
 
 1. Confirm your character and recording folder. Under **NVIDIA Instant Replay**, select **Test** and enter the game on Albion EU. Look for **Receiving Albion EU events**. If already playing, change zones once. Look for **Kahuna linked** (or your character’s name) before fighting in the Mists. Test detects kills without saving. Switching to Auto-save keeps the link.
 2. Turn on Instant Replay in NVIDIA Overlay. Check the recording folder, duration and audio. GSpot uses the [NVIDIA app’s local server](https://github.com/NVIDIA/skills/blob/main/skills/nvidia-app/references/connection.md) at `127.0.0.1:13508`. [Saving a replay](https://github.com/NVIDIA/skills/blob/main/skills/nvidia-app/references/overlay-capture.md) requires standard MCP access or higher. Your NVIDIA settings and shortcuts stay unchanged.
-3. Use **Time to loot after a kill** to choose how long GSpot waits before saving. The slider runs from 1 to 30 seconds and starts at 15. With a one-minute Instant Replay, that leaves about 45 seconds before the kill and 15 seconds to loot. The estimate uses the last replay’s length. For more time on both sides, increase Instant Replay length in NVIDIA Overlay.
-4. Select **Auto-save kills** and confirm. Keep Albion in front until the save. Switching away cancels it. Rapid kills can share a replay and extend the timer by up to 7 seconds beyond the first kill’s delay. Moving the slider saves the setting for the next fight. A manual save that already covers the fight also counts, even if you are still looting.
+3. Use **Time to loot after the last kill** to set the delay after a follow-up kill. The slider runs from 1 to 30 seconds and starts at 15. Changes apply to the next fight.
+4. Select **Auto-save kills** and confirm. Keep Albion in front until the save. Switching away cancels it. If you use your shortcut and the recording covers the fight, GSpot counts that save.
 5. Look for **Replay found** and the MP4 name. GSpot checks that the file is readable and spans the kill. If no such file appears within 30 seconds of the request, check the warning, Instant Replay and the recording folder. NVIDIA can include audio and desktop activity in its buffer.
+
+**Double kills.** On a one-minute replay, GSpot waits 20 seconds after your first kill, or longer if you chose a longer loot delay. A second kill before the save restarts the loot timer. With a 12-second delay and kills 15 seconds apart, GSpot makes one save 27 seconds after the first kill. That leaves about 33 seconds of footage before the first kill. A kill after the save starts a new replay.
+
+GSpot estimates the buffer length from the latest independent MP4. A short recording that begins where the previous save ended does not shorten that estimate. GSpot limits extra waiting on short recordings and longer kill streaks to keep about 15 seconds before the first kill when possible. Increase the NVIDIA replay length if the fight starts too close to the beginning of the video.
 
 **Use your shortcut for assists.** The reader needs a lethal player death credited to your character. It skips knockdowns, mobs and other players’ kills. The Mists can hide the killer’s name as `PA`. GSpot uses the ID from zone entry to confirm masked kills. It cannot attribute a hidden name without a matching ID.
 
@@ -61,7 +65,11 @@ Open **Video hosting** on the dashboard or **Video sharing** in the setup guide.
 3. In **Video hosting → Cloudinary**, enter those values and choose **Connect & use Cloudinary**. GSpot [checks the credentials](https://cloudinary.com/documentation/admin_api#ping) without uploading a replay. No Google project is needed.
 4. Confirm the cloud name under **In use**. After sharing your first clip, play the video in Discord and check the file in Cloudinary's Media Library. The editable title is saved as its caption.
 
-**Cloudinary links are public.** Anyone with the direct MP4 link can watch, download or forward the recording. Playback depends on the viewer's browser and the original video format. GSpot uses the [free plan's 100 MB per-video limit](https://cloudinary.com/pricing/compare-plans) for every Cloudinary account. It checks full recordings and the actual size of trimmed files. Larger videos wait for review, even with auto-post enabled. Select a shorter cut or switch hosts. GSpot never switches hosts on its own.
+**Cloudinary links are public.** Anyone with a direct MP4 link can watch, download or forward the recording. Playback depends on the viewer's browser and the original video format. GSpot uses the [free plan's 100 MB per-video limit](https://cloudinary.com/pricing/compare-plans) for every Cloudinary account.
+
+GSpot checks the size of the full recording or the cut you chose. Files up to 100 MB upload as one MP4. Above 100 MB, [FFmpeg splits the video](https://ffmpeg.org/ffmpeg-formats.html) near the middle at a frame that can start a new video. This step copies the video and audio without re-encoding. GSpot checks both files before uploading either. If the video exceeds 200 MB or either part exceeds 100 MB, choose a shorter cut in Review. GSpot leaves the original in place.
+
+For an older recording already in Review, open **Review & trim**, choose **Full replay** and click **Share** to use the whole video. Installing this update does not publish existing reviews.
 
 ### YouTube
 
@@ -75,7 +83,7 @@ Open **YouTube setup guide**. Use the same Google Cloud project for every step.
 
 ### Sharing and switching hosts
 
-For trimmed clips install [FFmpeg](https://ffmpeg.org/download.html) with the H.264 (libx264) and AAC encoders. Run `winget install --id Gyan.FFmpeg --exact` in Windows Terminal, then check `ffmpeg -version` in a new terminal and restart GSpot.
+For trimming and splitting install [FFmpeg](https://ffmpeg.org/download.html) with the H.264 (libx264) and AAC encoders. Run `winget install --id Gyan.FFmpeg --exact` in Windows Terminal, then check `ffmpeg -version` in a new terminal and restart GSpot.
 
 Choose **Enable sharing** when ready. Only new recordings qualify. Check your audio first. Anyone with a Cloudinary link or an [unlisted YouTube link](https://support.google.com/youtube/answer/157177) can watch and reshare the replay, including voice chat.
 
@@ -83,7 +91,7 @@ To switch back, choose the saved host and click **Use YouTube** or **Use Cloudin
 
 ## Discord replies and threads
 
-For new Cloudinary shares, GSpot sends the public MP4 URL to [Discord’s Media Gallery](https://docs.discord.com/developers/components/reference#media-gallery) so viewers can play the replay inside a reply or thread. GSpot checks that the public link serves an MP4 before posting. It waits for Discord to report video dimensions before marking the replay shared and archiving the thread. **Open video** on the dashboard still opens the original MP4. YouTube shares and existing Discord messages keep their links.
+For Cloudinary shares, GSpot checks each public MP4 link and posts the replay in [Discord’s Media Gallery](https://docs.discord.com/developers/components/reference#media-gallery). Both parts appear in playback order in the same reply or thread. GSpot waits for Discord to report video dimensions for every part before marking the replay shared and archiving the thread. The dashboard has **Open video** for one MP4 or separate **Part 1** and **Part 2** links. YouTube shares and existing Discord messages keep their links.
 
 **Player check at** means the video is already online. About six minutes after the Discord message was sent, GSpot checks it again. If the player is still missing, GSpot verifies the MP4 and refreshes the same bot message once. This step keeps the original link and uses no extra upload or post. The thread stays open until Discord recognizes the video. A missing or changed message needs attention.
 
@@ -98,16 +106,18 @@ Under **Sharing**, **Post as a thread** applies to future manual and automatic s
 2. Under **Sharing**, select **Kills**, **Assists** or both. Only **Kills** is preselected. Use your NVIDIA shortcut to save assists. Automatic capture detects personal kills only.
 3. Tick **Auto-post without review** and confirm. It starts off. Once enabled, it stays on across restarts and works with the dashboard closed. Adding a new event type asks for confirmation again.
 
-GSpot uploads the **entire original MP4 with recorded audio** and uses the generated title. This includes manually saved replays and requires no FFmpeg. Anyone with the link can see and hear everything recorded, including background audio.
+GSpot shares the **entire replay with recorded audio** and uses the generated title. This includes manually saved replays. Anyone with the links can see and hear everything recorded, including background audio.
 
-Only recordings saved after enabling their event type qualify. GSpot needs one matching card and one recording for that fight. Earlier clips, other event types and ambiguous matches stay in review. A clip with no matching card stays local.
+Only recordings saved after enabling their event type qualify. A single clear match posts on its card. With **Kills** enabled, a confirmed double kill posts the same replay on both KillBoard cards. Each card gets its own reply or thread. The title names both victims. If the replay needs two parts, GSpot uploads each part once and reuses both links on both cards. A retry skips confirmed uploads and completed posts.
+
+For a double kill, both detected victims must match distinct personal kills on separate cards in the same recording. GSpot waits up to an hour from the save for both cards. If just one appears, it stays available for review. A clip with no matching card stays local. Overlapping recordings, mixed kills and assists, and other ambiguous matches require review. Existing reviews stay manual.
 
 Untick **Auto-post without review** to return to manual review. Unstarted automatic shares go back to review. If an upload has already started, GSpot requests cancellation and preserves its progress for a manual retry. Check your video account before retrying. Completed uploads and posts stay online. Changing video accounts or stopping sharing turns auto-post off.
 
 ## Review a fight
 
 1. Click **Watch replay** to play a local recording in the dashboard. Once a match is ready, click **Review & trim** beside the correct kill. In Preview use **Preview cut**.
-2. The gold marker estimates the kill or assist from the EU event time. The suggested cut starts 15 seconds before the marker and includes the loot time saved with that replay, up to the end of the recording. Assists and clips without a saved kill delay suggest 5 seconds after the marker. The game notification can appear a little later.
+2. The gold markers show estimated EU event times. For a captured double kill, the suggested cut starts 15 seconds before the first kill and includes the saved loot time after the second, up to the end of the recording. Either card opens the same cut. A manual share goes only to the card you chose. A single kill uses its own marker. Assists and clips without a saved kill delay suggest 5 seconds after the marker.
 3. Drag either green handle, or pause and use **Set start here** (`I`) and **Set end here** (`O`). Select a handle and press the arrow keys to adjust by 0.1 seconds, or Shift + arrow for one second. **Play cut** stops at your chosen end. **Suggested cut** resets the selection. **Full replay** selects the complete original.
 4. Check the **Video title**. GSpot keeps both names, adds the killer's and victim's rounded item power (IP) in the same order, and includes the estimated silver value from the matched KillBoard card. You can edit the title before sharing.
 5. Check the duration and Discord destination beside **Share**. Click **Share** to approve the cut and title. Changing the dashboard setting later leaves approved uploads and retries alone. Closing the player uploads nothing. Use **Skip** to dismiss the replay. You can play shared recordings locally without uploading them again.

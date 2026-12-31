@@ -84,7 +84,7 @@ func TestYouTubeUploadRejection(t *testing.T) {
 			mockHTTP(t, func(r *http.Request) *http.Response {
 				return response(400, fmt.Sprintf(`{"error":{"message":"private response","errors":[{"reason":%q}]}}`, tc.reason))
 			})
-			_, err := startUpload(t.Context(), "test", replay.Kill{Title: "Test video"}, 1000)
+			_, err := startUpload(t.Context(), "test", []replay.Kill{{Title: "Test video"}}, 1000)
 			if err == nil || err.Error() != "www.googleapis.com: 400 Bad Request"+tc.hint {
 				t.Fatal(err)
 			}

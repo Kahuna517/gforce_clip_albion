@@ -54,23 +54,33 @@ func (a *app) media(w http.ResponseWriter, r *http.Request) {
 var errLostCut = errors.New("the saved cut is missing or changed. Check your video account for an existing video before using Retry upload to rebuild the cut")
 
 func renderCut(ctx context.Context, input, output string, part cut) error {
-	ffmpeg, err := exec.LookPath("ffmpeg.exe")
-	if err != nil {
-		return errors.New("FFmpeg is missing. Install FFmpeg, restart GSpot and retry the upload")
-	}
 	seconds := func(ms int64) string { return fmt.Sprintf("%d.%03d", ms/1000, ms%1000) }
 	// Re-encode so the cut can begin between keyframes. Copying packets
 	// would include earlier footage even when the preview excluded it.
-	cmd := exec.CommandContext(ctx, ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
+	return runFFmpeg(ctx, "trim",
 		"-ss", seconds(part.StartMS), "-threads", "4", "-i", input, "-t", seconds(part.EndMS-part.StartMS),
 		"-map", "0:v:0", "-map", "0:a:0?", "-map_metadata", "-1", "-map_chapters", "-1",
 		"-c:v", "libx264", "-threads", "4", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
 		"-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", output)
+}
+
+func runFFmpeg(ctx context.Context, action string, args ...string) error {
+	ffmpeg, err := exec.LookPath("ffmpeg.exe")
+	if err != nil {
+		return errors.New("FFmpeg is missing. Install FFmpeg, restart GSpot and retry the upload")
+	}
+	cmd := exec.CommandContext(ctx, ffmpeg, append([]string{"-nostdin", "-hide_banner", "-loglevel", "error", "-y"}, args...)...)
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 	if data, err := cmd.CombinedOutput(); err != nil {
-		return fmt.Errorf("FFmpeg could not trim the clip (%w) %s", err, strings.TrimSpace(string(data)))
+		return fmt.Errorf("FFmpeg could not %s the clip (%w) %s", action, err, strings.TrimSpace(string(data)))
 	}
 	return nil
+}
+
+func measureUpload(f *os.File) (int64, string, error) {
+	digest := sha256.New()
+	size, err := io.Copy(digest, f)
+	return size, fmt.Sprintf("%x", digest.Sum(nil)), err
 }
 
 // An upload session is tied to exact bytes. Keep its file outside the
@@ -92,9 +102,7 @@ func (a *app) openTrim(ctx context.Context, source *os.File, c *clip) (*os.File,
 	if err != nil {
 		return nil, 0, "", fmt.Errorf("cannot open the trimmed video: %w", err)
 	}
-	digest := sha256.New()
-	size, err := io.Copy(digest, f)
-	hash := fmt.Sprintf("%x", digest.Sum(nil))
+	size, hash, err := measureUpload(f)
 	if err == nil && c.Session != "" && hash != c.UploadHash {
 		err = errLostCut
 	}
@@ -115,10 +123,17 @@ func (a *app) openTrim(ctx context.Context, source *os.File, c *clip) (*os.File,
 
 func (a *app) discardUpload(c *clip) {
 	c.Session, c.UploadHash = "", ""
+	if c.Split != nil {
+		a.removeParts(c.ID)
+		c.Split = nil
+	}
 	if a.trimDir != "" && c.trimmed() {
-		err := os.Remove(filepath.Join(a.trimDir, c.ID+".mp4"))
-		if err != nil && !errors.Is(err, os.ErrNotExist) {
-			log.Printf("Could not remove temporary cut: %v", err)
-		}
+		removeTemporary(filepath.Join(a.trimDir, c.ID+".mp4"))
+	}
+}
+
+func removeTemporary(path string) {
+	if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+		log.Printf("Could not remove temporary video: %v", err)
 	}
 }

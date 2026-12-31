@@ -125,6 +125,17 @@ func suggestedTitle(k replay.Kill) string {
 	return title
 }
 
+func uploadTitle(kills []replay.Kill) string {
+	if len(kills) == 2 {
+		return fmt.Sprintf("Albion Online | Double kill | %s vs %s & %s", kills[0].Killer, kills[0].Victim, kills[1].Victim)
+	}
+	return kills[0].Title
+}
+
+func killBoardLink(id int64) string {
+	return fmt.Sprintf("https://killboard-1.com/eu/event/%d", id)
+}
+
 func checkTitle(title string) error {
 	if strings.TrimSpace(title) == "" || utf8.RuneCountInString(title) > 100 || strings.ContainsAny(title, "<>\r\n") {
 		return errors.New("use a video title of 1–100 characters without angle brackets or line breaks")
@@ -155,14 +166,19 @@ func youtubeUploadHint(body io.Reader) string {
 	return ""
 }
 
-func startUpload(ctx context.Context, access string, k replay.Kill, size int64) (string, error) {
-	if err := checkTitle(k.Title); err != nil {
+func startUpload(ctx context.Context, access string, kills []replay.Kill, size int64) (string, error) {
+	title := uploadTitle(kills)
+	if err := checkTitle(title); err != nil {
 		return "", err
+	}
+	var links []string
+	for _, k := range kills {
+		links = append(links, killBoardLink(k.ID))
 	}
 	body := map[string]any{
 		"snippet": map[string]string{
-			"title":       k.Title,
-			"description": fmt.Sprintf("https://killboard-1.com/eu/event/%d", k.ID),
+			"title":       title,
+			"description": strings.Join(links, "\n"),
 		},
 		"status": map[string]string{"privacyStatus": "unlisted"},
 	}

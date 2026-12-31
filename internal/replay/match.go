@@ -33,6 +33,7 @@ type Kill struct {
 	KillerIP, VictimIP int
 	Silver             int64
 	Title              string `json:",omitempty"`
+	MultipleCards      bool   `json:",omitempty"`
 }
 
 func (e Event) ForPlayer(name, message string) (Kill, bool) {

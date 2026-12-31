@@ -30,17 +30,28 @@ type recording struct {
 	Automatic       bool `json:",omitempty"`
 	Cut             *cut `json:",omitempty"`
 	Video           string
+	SecondVideo     string    `json:",omitempty"`
 	RetryAt         time.Time `json:",omitzero"`
 }
 
 type clip struct {
 	recording
-	nextCheck     time.Time
-	Original      fileIdentity `json:",omitzero"`
-	Session       string
-	UploadHash    string `json:",omitempty"`
-	Retries       int    `json:",omitempty"`
-	PlayerMessage string `json:",omitempty"`
+	nextCheck       time.Time
+	Original        fileIdentity `json:",omitzero"`
+	Session         string
+	Split           *cloudSplit `json:",omitempty"`
+	UploadHash      string      `json:",omitempty"`
+	Retries         int         `json:",omitempty"`
+	DetectedVictims []string    `json:",omitempty"`
+	// Keep the first card's existing PlayerMessage field across upgrades.
+	cardDelivery
+	SecondCard cardDelivery `json:",omitzero"`
+}
+
+type cardDelivery struct {
+	Delivered     bool      `json:",omitempty"`
+	PlayerMessage string    `json:",omitempty"`
+	PlayerPosted  time.Time `json:",omitzero"`
 }
 
 // Keep only what the folder watcher and duplicate-post check still need.
@@ -48,6 +59,7 @@ type removedReplay struct {
 	Name        string
 	End         time.Time
 	SharedEvent int64 `json:",omitempty"`
+	SecondEvent int64 `json:",omitempty"`
 }
 
 // Offsets are relative to the original recording. Matching always uses its
@@ -160,6 +172,16 @@ func (s *state) pollWindow(now time.Time) (from time.Time, expired bool) {
 	for _, c := range s.Clips {
 		if c.Phase == "waiting" && now.Sub(c.End) >= expire {
 			c.Phase, expired = "missed", true
+			// A second card may never pass the channel's loot filter.
+			// Leave the one available match for manual review.
+			if len(c.Kills) == 1 {
+				c.Phase = "preview"
+				if s.claimed(c.Kills[0].ID) {
+					c.Phase = "duplicate"
+				} else if s.Live {
+					c.Phase = "choose"
+				}
+			}
 		}
 		if !c.dueForMatch(now) {
 			continue
@@ -174,14 +196,13 @@ func (s *state) pollWindow(now time.Time) (from time.Time, expired bool) {
 
 func (s *state) claimed(id int64) bool {
 	for _, removed := range s.Removed {
-		if removed.SharedEvent != 0 && removed.SharedEvent == id {
+		if id != 0 && (removed.SharedEvent == id || removed.SecondEvent == id) {
 			return true
 		}
 	}
 	for _, c := range s.Clips {
-		switch c.Phase {
-		case "shared", "ready", "retry", "failed":
-			if c.Kills[0].ID == id {
+		if c.Video != "" || c.Phase == "shared" || c.Phase == "ready" || c.Phase == "retry" || c.Phase == "failed" {
+			if slices.ContainsFunc(c.Kills, func(k replay.Kill) bool { return k.ID == id }) {
 				return true
 			}
 		}
@@ -205,8 +226,11 @@ func (a *app) removeClip(id, phase string, deleteVideo bool) error {
 			}
 		}
 		removed := removedReplay{Name: c.Name, End: c.End}
-		if (c.Phase == "shared" || c.Video != "") && len(c.Kills) == 1 {
+		if (c.Phase == "shared" || c.Video != "") && len(c.Kills) > 0 {
 			removed.SharedEvent = c.Kills[0].ID
+			if len(c.Kills) == 2 {
+				removed.SecondEvent = c.Kills[1].ID
+			}
 		}
 		a.discardUpload(c)
 		a.Removed = append(a.Removed, removed)
@@ -222,6 +246,8 @@ func (s *state) match(now time.Time, kills []replay.Kill) bool {
 		if !c.dueForMatch(now) {
 			continue
 		}
+		previous := c.Kills
+		c.Kills = nil
 		duplicate := false
 		for _, k := range kills {
 			if !k.InClip(c.End, c.Duration) {
@@ -237,21 +263,40 @@ func (s *state) match(now time.Time, kills []replay.Kill) bool {
 		switch {
 		case len(c.Kills) == 0 && duplicate:
 			c.Phase = "duplicate"
-		case len(c.Kills) == 0:
+		case len(c.Kills) == 0 || (!duplicate && c.waitForSecondCard()):
 			// A late post must not delay the first check of another replay.
 			c.nextCheck = now.Add(time.Minute)
+			changed = changed || !slices.Equal(previous, c.Kills)
 			continue
 		case !s.Live:
 			c.Phase = "preview"
 		default:
 			c.Phase = "choose"
-			if !duplicate && len(c.Kills) == 1 {
+			if !duplicate {
 				s.tryAutoPost(c)
 			}
 		}
 		changed = true
 	}
 	return changed
+}
+
+// A manual choice approves a single destination. A verified double kill
+// keeps both cards with one full recording and one upload session.
+func (s *state) approve(c *clip, targets []replay.Kill, part *cut, automatic bool) error {
+	if !c.validCut(part) {
+		return errors.New("select a start and end inside this recording")
+	}
+	if err := checkTitle(uploadTitle(targets)); err != nil {
+		return err
+	}
+	if s.UseCloudinary && c.Size > 2*cloudLimit && part.StartMS == 0 && part.EndMS == c.Duration.Milliseconds() {
+		return errCloudSize
+	}
+	c.Cut, c.Error, c.Automatic = part, "", automatic
+	c.PostAsThread = s.PreferThread
+	c.Kills, c.Phase = targets, "ready"
+	return nil
 }
 
 func (s *state) choose(id string, event int64, part *cut, title string) error {
@@ -278,20 +323,10 @@ func (s *state) choose(id string, event int64, part *cut, title string) error {
 		}
 		for _, k := range c.Kills {
 			if k.ID == event {
-				if !c.validCut(part) {
-					return errors.New("select a start and end inside this recording")
-				}
 				k.Title = strings.TrimSpace(title)
-				if err := checkTitle(k.Title); err != nil {
+				if err := s.approve(c, []replay.Kill{k}, part, false); err != nil {
 					return err
 				}
-				if s.UseCloudinary && c.Size > cloudLimit && part.StartMS == 0 && part.EndMS == c.Duration.Milliseconds() {
-					return errCloudSize
-				}
-				c.Cut, c.Error, c.Automatic = part, "", false
-				// A later settings change must not redirect an approved upload or retry.
-				c.PostAsThread = s.PreferThread
-				c.Kills, c.Phase = []replay.Kill{k}, "ready"
 				for _, other := range s.Clips {
 					if other.Phase == "choose" {
 						other.Kills = slices.DeleteFunc(other.Kills, func(k replay.Kill) bool { return k.ID == event })

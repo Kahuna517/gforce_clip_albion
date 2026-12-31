@@ -250,7 +250,7 @@ func TestCheckDiscordReplyPlayer(t *testing.T) {
 				if test == "cancelled" {
 					time.AfterFunc(100*time.Millisecond, cancel)
 				}
-				err := a.Settings.reply(ctx, testPostEvent("Kill"), video)
+				err := a.Settings.reply(ctx, testPostEvent("Kill"), []string{video})
 				if posts != 1 {
 					t.Fatal("expected one reply", posts)
 				}

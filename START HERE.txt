@@ -17,7 +17,7 @@ Your settings and queue stay on this PC.
 2. Check your PC. The guide links to the downloads you need.
    For automatic saves, use NVIDIA App with a compatible GPU, .NET Runtime
    10 for Windows x64 and Npcap with WinPcap API-compatible Mode.
-   FFmpeg is only for trimming. You can continue with manual replays.
+   FFmpeg is for trimming and splitting large Cloudinary videos.
 
 3. In Albion EU press Alt+Z, enable Instant Replay and save a sample.
    Open its folder in File Explorer. Press Alt+D, then Ctrl+C. Paste the
@@ -32,7 +32,10 @@ Your settings and queue stay on this PC.
    guide. Test detects kills without saving. Enter the game or change
    zones once so GSpot can link your character. Choose Auto-save kills
    when ready and keep Albion in front until the replay saves. Use your
-   NVIDIA shortcut for assists. No AI account or Restocker is needed.
+   NVIDIA shortcut for assists. On a one-minute replay GSpot waits
+   20 seconds for another kill, then counts loot time from the last
+   kill. Confirmed double kills auto-post one replay on both cards when
+   auto-post for kills is on. No AI account or Restocker is needed.
    Detection reads incoming game events locally. Publisher approval is
    unconfirmed. Review https://albiononline.com/terms_and_conditions
 
@@ -41,7 +44,8 @@ Your settings and queue stay on this PC.
    and API key and API secret from Settings → API Keys. Enter them in
    Video hosting → Cloudinary and click Connect & use Cloudinary.
    Links are public. Anyone with the link can download the MP4.
-   Trim videos over 100 MB before sharing.
+   GSpot splits videos over 100 MB into two parts in one Discord post.
+   If either part exceeds 100 MB, choose a shorter cut in Review.
 
    For YouTube, follow the YouTube setup guide and its Google Cloud
    links. Choose Desktop app, download the JSON and connect YouTube.
@@ -70,7 +74,7 @@ GSpot running in the Windows tray. See README.md for troubleshooting.
 2. Проверьте ПК. Для автозаписи нужны NVIDIA App с совместимой
    видеокартой, .NET Runtime 10 для Windows x64 и Npcap в режиме
    WinPcap API-compatible Mode. Ссылки есть в программе.
-   FFmpeg нужен только для обрезки видео.
+   FFmpeg нужен для обрезки и разделения больших видео для Cloudinary.
 
 3. В Albion EU нажмите Alt+Z, включите мгновенный повтор и сохраните
    пробную запись. Откройте её папку в Проводнике. Нажмите Alt+D,
@@ -86,7 +90,11 @@ GSpot running in the Windows tray. See README.md for troubleshooting.
    программа определяет убийства без записи. Войдите в игру или смените
    локацию для привязки персонажа. Включите «Автозапись убийств».
    До сохранения повтора не переключайтесь с Albion. Ассисты сохраняйте
-   вручную. Restocker и аккаунт ИИ не нужны.
+   вручную. При длине повтора в минуту GSpot ждёт второго убийства
+   20 секунд, затем отсчитывает время на сбор добычи от последнего
+   убийства. При включённой автопубликации убийств один повтор
+   подтверждённого двойного убийства попадёт на обе карточки.
+   Restocker и аккаунт ИИ не нужны.
    GSpot локально читает входящие события игры. Одобрение издателя
    не подтверждено. Правила игры https://albiononline.com/terms_and_conditions
 
@@ -96,7 +104,8 @@ GSpot running in the Windows tray. See README.md for troubleshooting.
    Введите их в разделе «Видеосервис» → Cloudinary и нажмите
    «Подключить и использовать Cloudinary». Ссылки общедоступны.
    Любой, у кого есть ссылка, сможет скачать MP4. Видео больше 100 МБ
-   нужно обрезать перед публикацией.
+   GSpot публикует двумя частями в одном сообщении Discord. Если любая
+   из частей больше 100 МБ, выберите более короткий фрагмент.
 
    Для YouTube откройте «Как подключить YouTube». Перейдите по ссылкам
    Google Cloud, выберите Desktop app, скачайте JSON и подключите YouTube.

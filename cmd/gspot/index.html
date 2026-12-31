@@ -85,6 +85,7 @@ article .row{padding-right:28px;flex-wrap:wrap;row-gap:3px}
 #dashboard #googleSteps,#dashboard #guideSignIn,#dashboard #cloudSteps{display:none}
 #hostWait,#hostNotice{color:var(--amber)}
 #delayControl{margin:16px 0 10px}
+#delayControl .row{flex-wrap:nowrap}
 #delayControl label{margin:0;font-size:14px}
 #delayControl output{font-size:14px;font-weight:600;min-width:50px;text-align:center;padding:2px 9px;color:var(--mint);background:#18332e;border-radius:6px;font-variant-numeric:tabular-nums}
 .delayTrack{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:4px 0;white-space:nowrap}
@@ -124,8 +125,8 @@ dialog::backdrop{background:#05070ad9}
 .rail{inset-inline:0;background:#383f4b}
 .segment{background:var(--mint);left:var(--start);right:calc(100% - var(--end))}
 .timeline i{position:absolute;width:2px;height:26px;transform:translateX(-1px);background:white;pointer-events:none}
-#marker{background:var(--amber);height:18px}
-#marker:before{content:"";position:absolute;top:-3px;left:-3px;background:inherit;width:8px;height:8px;transform:rotate(45deg)}
+.timeline .marker{background:var(--amber);height:18px}
+.marker:before{content:"";position:absolute;top:-3px;left:-3px;background:inherit;width:8px;height:8px;transform:rotate(45deg)}
 .timeline input{appearance:none;position:absolute;left:-10px;width:calc(100% + 20px);height:36px;margin:0;padding:0;border:0;background:transparent;pointer-events:none}
 .timeline input::-webkit-slider-thumb{appearance:none;pointer-events:auto;background:var(--mint);border:2px solid #10312b;border-radius:5px;width:20px;height:30px;cursor:ew-resize}
 .timeline input::-moz-range-thumb{pointer-events:auto;background:var(--mint);border:2px solid #10312b;border-radius:5px;width:16px;height:26px;cursor:ew-resize}
@@ -304,7 +305,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 </div>
 <div id="delayControl" hidden>
   <div class="row">
-    <label data-ru="Время на сбор добычи после убийства" for="postKillSeconds">Time to loot after a kill</label>
+    <label data-ru="Время на сбор добычи после последнего убийства" for="postKillSeconds">Time to loot after the last kill</label>
     <output for="postKillSeconds" id="delayValue"></output>
   </div>
   <div class="delayTrack">
@@ -341,7 +342,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 <button id="connect" class="wide">Connect YouTube</button>
 </div>
 <div id="cloudAccount" hidden>
-  <p data-ru="GSpot использует плеер Discord. Любой, у кого есть ссылка на MP4, сможет посмотреть и скачать видео. Повторы свыше 100 МБ останутся на проверке.">GSpot uses Discord’s video player. Anyone with the public MP4 link can watch and download the replay. Replays over 100 MB stay in review.</p>
+  <p data-ru="Любой, у кого есть ссылка на MP4, сможет посмотреть и скачать видео. Повторы больше 100 МБ GSpot делит на две части и публикует их вместе в Discord. Лимит каждой части — 100 МБ.">Anyone with the public MP4 link can watch and download the replay. GSpot splits replays over 100 MB into two parts and posts them together in Discord. Each part must fit within 100 MB.</p>
   <details id="cloudSteps" open>
     <summary data-ru="Как настроить Cloudinary">How to set up Cloudinary</summary>
     <ol>
@@ -426,7 +427,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
         <output id="checkNpcap"></output>
       </div>
       <div>
-        <div><a href="https://ffmpeg.org/download.html" target="_blank" rel="noreferrer">FFmpeg ↗</a><small data-ru="Только для обрезки. Для полных повторов не нужен.">Only needed for trimming. Full replays work without it.</small><small id="ffmpegSetup" hidden><span data-ru="Команда для установки в терминале Windows">Install in Windows Terminal with</span> <code>winget install --id Gyan.FFmpeg --exact</code></small></div>
+        <div><a href="https://ffmpeg.org/download.html" target="_blank" rel="noreferrer">FFmpeg ↗</a><small data-ru="Для обрезки и разделения видео больше 100 МБ в Cloudinary.">Needed for trimming and splitting Cloudinary videos over 100 MB.</small><small id="ffmpegSetup" hidden><span data-ru="Команда для установки в терминале Windows">Install in Windows Terminal with</span> <code>winget install --id Gyan.FFmpeg --exact</code></small></div>
         <output id="checkFFmpeg"></output>
       </div>
     </div>
@@ -526,7 +527,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
   </div>
   <div class="timeline" id="timeline">
     <div class="rail"></div><div class="segment"></div>
-    <i id="marker"></i><i id="playhead"></i>
+    <i class="marker" id="marker"></i><i class="marker" id="otherMarker" hidden></i><i id="playhead"></i>
     <input id="start" type="range" min="0" step="1" aria-label="Trim start">
     <input id="end" type="range" min="0" step="1" aria-label="Trim end">
   </div>
@@ -535,7 +536,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
     <div><output id="endTime" for="end"></output><button id="setEnd" data-ru="Конец здесь" title="End at the playhead (O)">Set end here</button></div>
     <div><output id="length" for="start end"></output><button id="playCut">Play cut</button></div>
   </div>
-  <p id="outside" class="amber small" data-ru="Отметка события вне фрагмента. Перед публикацией убедитесь, что бой виден." hidden>This cut excludes the estimated event time. Check the fight is visible before sharing.</p>
+  <p id="outside" class="amber small" data-ru="Отметка события вне фрагмента. Перед публикацией убедитесь, что бой виден." hidden>A marked event is outside this cut. Check the fight is visible before sharing.</p>
   <div id="titleBox" hidden>
     <label for="uploadTitle"><span data-ru="Название видео">Video title</span> <span id="titleCount"></span></label>
     <input id="uploadTitle" autocomplete="off" spellcheck="false" aria-describedby="titleHint">
@@ -607,9 +608,13 @@ function stamp(ms) {
 // Keep the player outside the queue so polling never replaces a playing video.
 const viewer = $('viewer'), video = $('video'), timeline = $('timeline')
 let edit, playingCut = false, frame
+function isDoubleKill(c) {
+  return c.PostKillSeconds>0 && c.Kills?.length===2 && c.Kills.every(k=>k.Role==='Kill')
+}
 function openVideo(c,k) {
   const duration = Math.floor(c.Duration/1e6)
-  const at = k?Math.min(duration,Math.max(0,duration-(Date.parse(c.End)-Date.parse(k.Time)))):0
+  const offset = event => Math.min(duration,Math.max(0,duration-(Date.parse(c.End)-Date.parse(event.Time))))
+  const at = k?offset(k):0
   edit = {id:c.ID, event:k?.ID, kill:k, phase:c.Phase, duration, at, connection:current.Connection, share:c.Phase==='choose', loaded:false}
   $('viewerTitle').textContent = k?k.Killer+' → '+k.Victim:c.Name
   $('editor').hidden = !k
@@ -620,8 +625,14 @@ function openVideo(c,k) {
   report('videoIssue','')
   if (k) {
     edit.afterSeconds = k.Role==='Kill' && c.PostKillSeconds ? c.PostKillSeconds : 5
+    edit.double = isDoubleKill(c)
+    const other = edit.double?offset(c.Kills.find(event=>event.ID!==k.ID)):at
+    edit.first = Math.min(at,other)
+    edit.last = Math.max(at,other)
     $('start').max = $('end').max = duration
     $('marker').style.left = (100*at/duration)+'%'
+    $('otherMarker').hidden = !edit.double
+    $('otherMarker').style.left = (100*other/duration)+'%'
     if (c.Cut) selectCut(c.Cut.StartMS,c.Cut.EndMS)
     else suggestCut()
   }
@@ -642,8 +653,11 @@ function updateEditorText() {
     tr('Local preview only. Your original stays unchanged.','Локальный просмотр. Исходная запись останется без изменений.')
   if (!k) return
   $('jump').textContent = roleName(k.Role)+' ≈ '+stamp(at)
-  $('suggest').title = tr('15 seconds before the event and '+afterSeconds+'s after it, up to the end of the replay',
-    'За 15 с до события и '+afterSeconds+' с после него, не дальше конца записи')
+  $('suggest').title = edit.double?
+    tr('15s before the first kill through '+afterSeconds+'s after the second, up to the end of the replay',
+      'За 15 с до первого убийства и '+afterSeconds+' с после второго, не дальше конца записи'):
+    tr('15 seconds before the event and '+afterSeconds+'s after it, up to the end of the replay',
+      'За 15 с до события и '+afterSeconds+' с после него, не дальше конца записи')
   $('playCut').textContent = playingCut?tr('Pause cut','Пауза'):tr('Play cut','Смотреть отрывок')
   $('share').textContent = tr('Share ','Опубликовать ')+stamp(edit.end-edit.start)
   if (!$('titleBox').hidden) {
@@ -672,18 +686,20 @@ function updateShare() {
   const c = current.Clips.find(c=>c.ID===edit.id)
   const available = current.Live && current.Connection===edit.connection && c?.Phase==='choose' && c.Kills.some(k=>k.ID===edit.event)
   const cloud = current.VideoHost==='cloudinary'
-  const tooLarge = cloud && c?.Size>current.CloudLimit && edit.start===0 && edit.end===edit.duration
+  const full = edit.start===0 && edit.end===edit.duration
+  const tooLarge = cloud && full && c?.Size>2*current.CloudLimit
   $('share').disabled = busy || !available || !edit.loaded || !edit.validTitle || tooLarge
   if (!available) {
     $('shareHint').textContent = tr('The queue or video account changed. Close this player and check the queue.','Очередь или видеосервис изменились. Закройте проигрыватель и проверьте очередь.')
     return
   }
   if (tooLarge) {
-    $('shareHint').textContent = tr('This replay is over 100 MB. Select a shorter cut for Cloudinary.','Повтор больше 100 МБ. Выберите более короткий фрагмент для Cloudinary.')
+    $('shareHint').textContent = tr('This replay exceeds 200 MB. Select a shorter cut to fit two 100 MB parts.','Повтор больше 200 МБ. Выберите фрагмент, который поместится в две части по 100 МБ.')
     return
   }
-  const destination = cloud?tr('Public MP4 on Cloudinary, up to 100 MB. ','Общедоступный MP4 на Cloudinary, до 100 МБ. '):
-    tr('Unlisted on YouTube. ','Доступ на YouTube по ссылке. ')
+  const destination = !cloud?tr('Unlisted on YouTube. ','Доступ на YouTube по ссылке. '):
+    full && c.Size>current.CloudLimit?tr('Two public MP4s on Cloudinary, shown together in order. ','Два общедоступных MP4 на Cloudinary в одном сообщении по порядку. '):
+    tr('Public MP4 on Cloudinary. Videos over 100 MB split into two parts. ','Общедоступный MP4 на Cloudinary. Видео больше 100 МБ делятся на две части. ')
   $('shareHint').textContent = destination + (current.PreferThread?
     tr('GSpot posts the replay in an archived Discord thread on this kill.','GSpot опубликует повтор в ветке под карточкой и отправит ветку в архив.'):
     tr('GSpot replies to this kill on Discord.','GSpot опубликует повтор в ответ на карточку в Discord.'))
@@ -699,15 +715,16 @@ function selectCut(start,end) {
   $('end').setAttribute('aria-valuetext',stamp(end))
   $('length').textContent = stamp(end-start)
   $('share').textContent = tr('Share ','Опубликовать ')+stamp(end-start)
-  $('outside').hidden = edit.at>=start && edit.at<=end
+  $('outside').hidden = edit.first>=start && edit.last<=end
   timeline.style.setProperty('--start',(100*start/edit.duration)+'%')
   timeline.style.setProperty('--end',(100*end/edit.duration)+'%')
   syncPlayhead()
   updateShare()
 }
 function suggestCut() {
-  const at = Math.round(edit.at/100)*100
-  selectCut(Math.max(0,at-15000),Math.min(edit.duration,at+edit.afterSeconds*1000))
+  const first = Math.round(edit.first/100)*100
+  const last = Math.round(edit.last/100)*100
+  selectCut(Math.max(0,first-15000),Math.min(edit.duration,last+edit.afterSeconds*1000))
 }
 function seek(ms) {
   video.pause()
@@ -865,9 +882,11 @@ function renderClip(c) {
     missed:tr('No matching post','Нет совпадений'),duplicate:tr('Already matched','Уже сопоставлено'),
     skipped:tr('Skipped','Пропущено'),invalid:tr('Cannot read video','Ошибка чтения'),failed:tr('Needs attention','Требует внимания')
   }
+  if (c.DoubleKill && c.Kills?.length===2) labels.shared = tr('Shared on both cards','На обеих карточках')
   if (c.Phase === 'retry') labels.retry = (c.PlayerCheck?tr('Player check at ','Проверка плеера в '):tr('Retry at ','Повтор в '))+clock(c.RetryAt)
   if (c.ID === current.Active) labels.ready = c.Video?
     (c.PostAsThread?tr('Posting thread','Публикация в ветке'):tr('Posting reply','Отправка ответа')):
+    current.Progress===-2?tr('Splitting replay…','Разделение повтора…'):
     current.Progress<0?tr('Preparing cut…','Обрезка…'):tr('Uploading ','Загрузка ')+current.Progress+'%'
   element(row,'span',labels[c.Phase],['choose','retry','failed','invalid'].includes(c.Phase)?'amber':'')
   const close = element(box,'button','×','removeReplay')
@@ -877,11 +896,18 @@ function renderClip(c) {
   close.setAttribute('aria-haspopup','dialog')
   close.onclick = () => openRemoval(c)
   element(box,'p',when.toLocaleDateString(locale())+' · '+clock(when-c.Duration/1e6)+' – '+clock(c.End)+' · '+replaySize(c),'small')
+  if (c.DoubleKill && c.Phase==='waiting') {
+    element(box,'p',c.Kills?.length===1?
+      tr('Double kill · Waiting for the second KillBoard card.','Двойное убийство · Ждём вторую карточку KillBoard.'):
+      tr('Double kill · Waiting for both KillBoard cards.','Двойное убийство · Ждём обе карточки KillBoard.'))
+  }
   if (c.Cut && c.Phase !== 'choose') {
-    const selection = c.Automatic?tr('Auto-post · Full replay','Автопубликация · Весь повтор'):
+    const selection = c.DoubleKill && c.Kills?.length===2?tr('Double kill · One replay for both cards','Двойное убийство · Один повтор на обе карточки'):
+      c.Automatic?tr('Auto-post · Full replay','Автопубликация · Весь повтор'):
       tr('Selected ','Выбрано ')+stamp(c.Cut.StartMS)+' – '+stamp(c.Cut.EndMS)
     element(box,'small',selection+' · '+stamp(c.Cut.EndMS-c.Cut.StartMS))
   }
+  if (c.PartOneUploaded) element(box,'small',tr('Part 1 uploaded · Part 2 pending','Первая часть загружена · Ожидается вторая'))
   if (c.PlayerCheck) {
     element(box,'p',tr('Video uploaded. GSpot will refresh this Discord post if the player is still missing.',
       'Видео загружено. Если плеер не появится, GSpot обновит это же сообщение в Discord.'),'small')
@@ -890,7 +916,9 @@ function renderClip(c) {
     element(box,'p',tr(what+' will retry automatically. ','GSpot автоматически повторит попытку. ')+c.Error,'small')
   } else if (c.Error) element(box,'p',c.Error,'error')
   if (c.Phase === 'choose') {
-    if (c.Kills.length>1) element(box,'p',tr('Choose the fight to review. Each has its own suggested cut.','Выберите бой для просмотра. Для каждого боя предложен свой фрагмент.'))
+    if (isDoubleKill(c)) element(box,'p',tr('Double kill · The suggested cut includes both kills. Choose which card gets the replay.',
+      'Двойное убийство · В предложенном фрагменте оба убийства. Выберите карточку для публикации повтора.'))
+    else if (c.Kills.length>1) element(box,'p',tr('Choose the fight to review. Each has its own suggested cut.','Выберите бой для просмотра. Для каждого боя предложен свой фрагмент.'))
     if (!notified.has(c.ID) && 'Notification' in window && Notification.permission === 'granted') {
       notified.add(c.ID)
       const n = new Notification(tr('Replay ready for review','Повтор готов к проверке'),{body:c.Name,tag:c.ID})
@@ -911,9 +939,12 @@ function renderClip(c) {
   actions.className='actions'
   if (c.Duration>0 && !['choose','preview'].includes(c.Phase)) {
     const play = element(actions,'button',tr('Watch replay','Смотреть повтор'))
-    play.onclick = () => openVideo(c,c.Kills?.length===1?c.Kills[0]:null)
+    play.onclick = () => openVideo(c,c.Kills?.length===1 || isDoubleKill(c)?c.Kills[0]:null)
   }
-  if (c.VideoURL) link(actions,tr('Open video ↗','Открыть видео ↗'),c.VideoURL)
+  if (c.SecondVideo) {
+    link(actions,tr('Part 1 ↗','Часть 1 ↗'),c.VideoURL)
+    link(actions,tr('Part 2 ↗','Часть 2 ↗'),c.SecondVideo)
+  } else if (c.VideoURL) link(actions,tr('Open video ↗','Открыть видео ↗'),c.VideoURL)
   if (c.Phase === 'failed') button(actions,c.Video?
     (c.PostAsThread?tr('Retry thread','Повторить публикацию в ветке'):tr('Retry reply','Повторить ответ')):
     tr('Retry upload','Повторить загрузку'),c.ID,c.Kills[0].ID)
@@ -926,17 +957,18 @@ let captureIssue = ''
 function showDelay() {
   const seconds = delaySlider.valueAsNumber
   $('delayValue').value = seconds+tr('s',' с')
-  delaySlider.setAttribute('aria-valuetext',seconds+tr((seconds===1?' second':' seconds')+' after the kill',' с после убийства'))
-  const last = current.Clips.find(c=>c.Duration>0)
-  const length = last && Math.round(last.Duration/1e9)
+  delaySlider.setAttribute('aria-valuetext',seconds+tr((seconds===1?' second':' seconds')+' after the last kill',' с после последнего убийства'))
+  const length = current.ReplaySeconds
+  const wait = Math.max(seconds,current.DoubleKillWait)
   $('delayEstimate').className = length && seconds>=length?'amber':''
   $('delayEstimate').textContent = !length?
-    tr('Longer delays leave less time for the fight before the kill.','Чем больше задержка, тем меньше боя попадёт в запись до убийства.'):
+    tr('GSpot waits '+wait+'s for another kill. Make sure NVIDIA’s replay is long enough to keep both.',
+      'GSpot ждёт второго убийства '+wait+' с. Проверьте, что длительности повтора NVIDIA хватит на оба убийства.'):
     seconds>=length?
-      tr('Your last replay was '+length+'s. Shorten the delay or increase NVIDIA’s replay length to keep the kill.',
-        'Последний повтор длился '+length+' с. Уменьшите задержку или увеличьте длительность повтора в NVIDIA, чтобы записать убийство.'):
-      tr('About '+(length-seconds)+'s before the kill on a '+length+'s replay.',
-        'В записи на '+length+' с останется около '+(length-seconds)+' с до убийства.')
+      tr('Your replay is about '+length+'s. Shorten the delay or increase NVIDIA’s replay length to keep the kill.',
+        'Повтор длится около '+length+' с. Уменьшите задержку или увеличьте длительность повтора в NVIDIA, чтобы записать убийство.'):
+      tr('GSpot waits '+wait+'s for another kill. A solo replay includes about '+(length-wait)+'s before the kill.',
+        'GSpot ждёт второго убийства '+wait+' с. При одиночном убийстве в запись попадёт около '+(length-wait)+' с боя до него.')
 }
 delaySlider.oninput = showDelay
 delaySlider.onchange = async () => {
@@ -1055,8 +1087,8 @@ function renderSharing(data) {
     tr('Preview keeps clips on your PC. Enable sharing to review and share new matches.','В режиме просмотра записи остаются на ПК. Включите публикацию, чтобы делиться новыми повторами.'):
     AutoPost?tr('Auto-post is on. Other matches still wait for review.','Автопубликация включена. Остальные совпадения ждут проверки.'):
     data.VideoHost==='cloudinary'?
-    tr('Review each clip first. Share uploads a public MP4 to Cloudinary and adds a video player in Discord.',
-       'Каждый клип ждёт проверки. После подтверждения GSpot загрузит общедоступный MP4 на Cloudinary и добавит плеер в Discord.'):
+    tr('Review each clip first. GSpot uploads the replay to Cloudinary and posts it in Discord. Both parts of a split replay are public.',
+       'Каждый клип ждёт проверки. GSpot загрузит повтор на Cloudinary и опубликует его в Discord. Обе части разделённого видео общедоступны.'):
     tr('Review each clip before sharing. Share uploads an unlisted video to YouTube and posts the link on Discord.',
        'Каждый клип ждёт проверки. После подтверждения GSpot загрузит видео на YouTube с доступом по ссылке и отправит ссылку в Discord.')
   if (!busy) {
@@ -1075,8 +1107,8 @@ function renderSharing(data) {
   $('autoHint').textContent = !Live?
     tr('Enable sharing first. Auto-post uses the full replay, including audio.','Сначала включите публикацию. Автоматически публикуется весь повтор со звуком.'):
     !AutoKills && !AutoAssists?tr('Select kills or assists to enable auto-post.','Выберите убийства или ассисты, чтобы включить автопубликацию.'):
-    tr('Full replay with audio. Only new clips with one clear match qualify, including manual saves.',
-       'Весь повтор со звуком. Только новые записи с одним точным совпадением, в том числе сохранённые вручную.')
+    tr('Full new replays with audio, including manual saves. A confirmed double kill shares the same replay on both cards.',
+       'Новые повторы целиком со звуком, включая ручные записи. При подтверждённом двойном убийстве один и тот же повтор публикуется на обеих карточках.')
   $('alerts').hidden = !Live || !('Notification' in window) || Notification.permission !== 'default'
 }
 let guideStep = -1, pcChecks, checkingPC = false
@@ -1361,11 +1393,13 @@ function changeAutoPost() {
     const roles = autoKills && autoAssists?tr('kills and assists','убийства и ассисты'):
       autoKills?tr('kills','убийства'):tr('assists','ассисты')
     const question = current.VideoHost==='cloudinary'?tr(
-      'Auto-post '+roles+' without review?\n\nGSpot will upload full new replays, including manual saves and audio, as public MP4s on Cloudinary. Anyone with the MP4 link can watch or download them. Videos over 100 MB stay in review. This stays on after a restart.',
-      'Публиковать '+roles+' без проверки?\n\nGSpot будет загружать на Cloudinary целые повторы со звуком, включая сохранённые вручную. Любой, у кого есть ссылка на MP4, сможет посмотреть или скачать видео. Видео больше 100 МБ останутся на проверке. Настройка сохранится после перезапуска.'):tr(
+      'Auto-post '+roles+' without review?\n\nGSpot will upload full new replays, including manual saves and audio, as public MP4s on Cloudinary. Anyone with the links can watch or download them. Videos over 100 MB are posted in two parts of up to 100 MB each. This stays on after a restart.',
+      'Публиковать '+roles+' без проверки?\n\nGSpot будет загружать на Cloudinary целые повторы со звуком, включая сохранённые вручную. Любой, у кого есть ссылка на MP4, сможет посмотреть или скачать видео. Видео больше 100 МБ публикуются двумя частями до 100 МБ каждая. Настройка сохранится после перезапуска.'):tr(
       'Auto-post '+roles+' without review?\n\nGSpot will upload full new replays, including manual saves and recorded audio, to YouTube as unlisted and post the links on Discord. Anyone with a link can watch. This stays on after a restart.',
       'Публиковать '+roles+' без проверки?\n\nGSpot будет загружать на YouTube новые повторы целиком, со звуком, включая записи, сохранённые вручную. Ссылки появятся в Discord. Видео сможет посмотреть любой, у кого есть ссылка. Настройка сохранится после перезапуска.')
-    if (!confirm(question)) {
+    const doubleKill = autoKills?tr('\n\nFor a confirmed double kill, GSpot posts the same video on both cards.',
+      '\n\nПри подтверждённом двойном убийстве GSpot опубликует одно видео на обеих карточках.'):''
+    if (!confirm(question+doubleKill)) {
       renderSharing(current)
       return
     }

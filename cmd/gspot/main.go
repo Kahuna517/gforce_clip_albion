@@ -188,19 +188,30 @@ func (a *app) status(w http.ResponseWriter) {
 	defer a.mu.Unlock()
 	type dashboardClip struct {
 		recording
-		VideoURL    string
-		PlayerCheck bool `json:",omitempty"`
+		VideoURL        string
+		PlayerCheck     bool `json:",omitempty"`
+		DoubleKill      bool `json:",omitempty"`
+		PartOneUploaded bool `json:",omitempty"`
 	}
 	clips := make([]dashboardClip, 0, len(a.Clips))
 	for i := len(a.Clips) - 1; i >= 0; i-- {
-		item := a.Clips[i].recording
+		c := a.Clips[i]
+		item := c.recording
+		// Old size warnings referred to the former single-file limit.
+		if item.Phase == "choose" && item.Error == "this video exceeds the Cloudinary limit of 100 MB. Trim the replay before sharing" {
+			item.Error = ""
+		}
 		item.Error = uiMessage(a.Language, item.Error)
-		check := item.Phase == "retry" && a.Clips[i].PlayerMessage != "" && a.Clips[i].Retries == 0
-		clips = append(clips, dashboardClip{item, videoURL(item.Video), check})
+		check := item.Phase == "retry" && c.Retries == 0 && (c.PlayerMessage != "" || c.SecondCard.PlayerMessage != "")
+		clips = append(clips, dashboardClip{
+			recording: item, VideoURL: videoURL(item.Video), PlayerCheck: check,
+			DoubleKill: len(c.DetectedVictims) == 2, PartOneUploaded: c.Split != nil && c.Split.FirstURL != "",
+		})
 	}
 	capture := a.capture
 	capture.Warning = uiMessage(a.Language, capture.Warning)
 	capture.Result = uiMessage(a.Language, capture.Result)
+	length := a.replayLength()
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]any{
 		"Folder": a.Settings.Folder, "Player": a.Settings.Player, "Example": a.Settings.Example,
@@ -214,6 +225,7 @@ func (a *app) status(w http.ResponseWriter) {
 		"CaptureMode": a.CaptureMode, "Capture": capture,
 		"Update":          a.updates.Status(),
 		"PostKillSeconds": a.postKillDelay().Seconds(), "MaxPostKillSeconds": maxPostKillSeconds,
+		"ReplaySeconds": length.Seconds(), "DoubleKillWait": doubleKillWait(length).Seconds(),
 		"Error": uiMessage(a.Language, strings.TrimSpace(a.scanError+" "+a.pollError)),
 	})
 }

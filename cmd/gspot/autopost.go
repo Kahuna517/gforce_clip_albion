@@ -1,6 +1,11 @@
 package main
 
-import "time"
+import (
+	"strings"
+	"time"
+
+	"gspot/internal/replay"
+)
 
 // Remember the tick boxes when switched off. Each role starts at its own
 // opt-in time, so adding assists cannot pick up older clips or delay kills.
@@ -55,24 +60,62 @@ func (a *app) setAutoPost(enabled, kills, assists bool, now time.Time) {
 	}
 }
 
-// One recording, one event. Leave competing recordings for the player,
-// including a later recording whose five-minute timer has not elapsed.
-func (s *state) tryAutoPost(c *clip) {
+func (c *clip) waitForSecondCard() bool {
+	if len(c.DetectedVictims) != 2 || len(c.Kills) != 1 {
+		return false
+	}
 	k := c.Kills[0]
-	if !s.AutoPost.allows(k.Role, c.End) {
+	return k.Role == "Kill" && (strings.EqualFold(k.Victim, c.DetectedVictims[0]) || strings.EqualFold(k.Victim, c.DetectedVictims[1]))
+}
+
+// Two events in the same MP4 alone do not identify a double kill. Both
+// victims must match the deaths that triggered this particular save.
+func (c *clip) autoTargets(player string) []replay.Kill {
+	if len(c.Kills) == 1 && len(c.DetectedVictims) == 0 {
+		return c.Kills
+	}
+	if len(c.DetectedVictims) != 2 || len(c.Kills) != 2 {
+		return nil
+	}
+	first, second := c.Kills[0], c.Kills[1]
+	if first.ID == second.ID || first.Message == second.Message || strings.EqualFold(first.Victim, second.Victim) {
+		return nil
+	}
+	// Discord returns newest first. Keep the two destinations in kill order.
+	if strings.EqualFold(second.Victim, c.DetectedVictims[0]) {
+		first, second = second, first
+	}
+	targets := []replay.Kill{first, second}
+	for i, k := range targets {
+		if k.Role != "Kill" || k.ID <= 0 || k.Message == "" ||
+			!strings.EqualFold(k.Killer, player) || !strings.EqualFold(k.Victim, c.DetectedVictims[i]) {
+			return nil
+		}
+	}
+	return targets
+}
+
+// A competing recording for either card requires review, even if its own
+// five-minute timer has not elapsed yet.
+func (s *state) tryAutoPost(c *clip) {
+	targets := c.autoTargets(s.Settings.Player)
+	if len(targets) == 0 {
 		return
 	}
-	for _, other := range s.Clips {
-		if other != c && (other.Phase == "waiting" || other.Phase == "choose") && k.InClip(other.End, other.Duration) {
+	for _, k := range targets {
+		if !s.AutoPost.allows(k.Role, c.End) || k.MultipleCards {
 			return
+		}
+		for _, other := range s.Clips {
+			if other != c && (other.Phase == "waiting" || other.Phase == "choose") && k.InClip(other.End, other.Duration) {
+				return
+			}
 		}
 	}
 	full := &cut{EndMS: c.Duration.Milliseconds()}
-	if err := s.choose(c.ID, k.ID, full, k.Title); err != nil {
+	if err := s.approve(c, targets, full, true); err != nil {
 		c.Error = err.Error()
-		return
 	}
-	c.Automatic = true
 }
 
 func (c *clip) autoPostStopped(p autoPostSettings) bool {
