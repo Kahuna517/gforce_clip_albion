@@ -36,9 +36,9 @@ Your settings and queue stay on this PC.
 
    To filter kills, enter your own Minimum PvP fame per kill and click
    Apply. 0 allows all kills. For example, 100,000 saves kills worth
-   100,000 or more. GSpot uses your fame including Premium, even with
-   chat hidden. With a minimum set, low or unconfirmed rewards are
-   skipped. Your manual shortcut still works.
+   100,000 or more in base PvP fame. GSpot ignores the Premium bonus
+   and works with chat hidden. With a minimum set, low or unconfirmed
+   rewards are skipped. Your manual shortcut still works.
 
    On a one-minute replay GSpot waits 20 seconds for another qualifying
    kill, then counts loot time from the last qualifying kill.
@@ -102,7 +102,7 @@ GSpot running in the Windows tray. See README.md for troubleshooting.
 
    В поле «Минимум PvP-славы за убийство» можно задать свой порог.
    Нажмите «Применить». 0 — все убийства. При пороге 100 000 подходит
-   и ровно 100 000. Учитывается начисленная вам слава с премиум-бонусом,
+   и ровно 100 000. Учитывается ваша базовая слава без премиум-бонуса,
    даже если чат скрыт. При включённом фильтре GSpot пропустит убийство,
    если награда меньше порога или её не удалось подтвердить.
    Сохранение вручную по-прежнему работает.

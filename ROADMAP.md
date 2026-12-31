@@ -20,7 +20,7 @@
 
 ### Live check
 
-On 31 December 2026 a live EU kill showed 40,434 base fame in Kill Details and 60,651 credited in chat, including a 20,217 Premium bonus. The packet reader received matching base values in the fame and player-kill events before the lethal death. Keep checking group fights against each player's own credited fame.
+On 31 December 2026 a live EU kill showed 40,434 base fame in Kill Details and 60,651 in chat, including a 20,217 Premium bonus. The packet reader received matching base values in the fame and player-kill events before the lethal death. Starting with v0.2.4 the filter uses 40,434 for that kill regardless of Premium status. Keep checking group fights against each player's own base fame.
 
 The reader decoded live Albion EU events and linked Kahuna on zone entry. Restocker recorded the masked killer name `PA` in the Cerber18 fight. The reader matches the zone ID to the killer ID for masked names. Synthetic events verified masked kills, switched characters and stale IDs. Tests with simulated NVIDIA responses verified save timing, duplicate suppression and review. A real kill followed by a live NVIDIA save still needs verification.
 

@@ -23,7 +23,7 @@ The parser uses event field 252 and the `DiedEvent` fields for victim ID and nam
 
 The optional `pvpFame` value on a kill is the personal award in whole fame. On Albion EU, the observed sequence was `UpdateFame`, `KilledPlayer`, then `Died`. The reader pairs the actor in field 0 and base award in fields 2 and 3 of the first two events respectively. The victim in `KilledPlayer` field 1 and the killer must match the lethal death. Pairs are valid for one second on the same connection and are consumed once. Zone entry clears them.
 
-The credited amount uses the personal `UpdateFame` field 2 in units of 1/10,000, plus 50% when Premium is set in field 5. For example, 404,340,000 units with Premium produced 60,651 in the player's chat. GSpot does not read chat. Missing or conflicting evidence gives `null`. The tray app skips that kill if the player set a positive minimum. Neither a fame gain nor a kill reward by itself requests a replay.
+The reader divides the player's base reward in `UpdateFame` field 2 by 10,000 and keeps whole fame. It ignores the Premium flag in field 5. For example, 404,340,000 units give 40,434 PvP fame on both Premium and free accounts. GSpot does not read chat. Missing or conflicting reward evidence gives `null`. The tray app skips that kill if the player set a positive minimum. Neither a fame gain nor a kill reward by itself requests a replay.
 
 Unsupported or encrypted data cannot confirm a kill. No packets or combat logs are saved. The helper sends nothing to the game. If the server range or event format changes, check the upstream definitions and re-run the tests.
 

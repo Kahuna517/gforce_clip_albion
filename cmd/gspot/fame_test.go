@@ -61,7 +61,7 @@ func TestRunningReaderUsesAppliedMinimumOnNextKill(t *testing.T) {
 		defer cancel()
 		events := make(chan packetEvent)
 		go a.watchKills(ctx, "", events, captureStatus{Linked: true, Listening: true})
-		gain := uint32(60651)
+		gain := uint32(40_434)
 		kill := func(victim string, minimum uint32) captureStatus {
 			t.Helper()
 			w := request(a, "POST", "/capture-fame", map[string]uint32{"minPvPFame": minimum})
@@ -97,6 +97,7 @@ func TestPvPFameGateBeforeNVIDIA(t *testing.T) {
 		{"old profile, reader has no reward", 0, "", true},
 		{"disabled, zero", 0, `,"pvpFame":0`, true},
 		{"below", 100000, `,"pvpFame":99999`, false},
+		{"display bonus cannot lift base fame over threshold", 100000, `,"pvpFame":97416,"bonus":48708`, false},
 		{"exact", 100000, `,"pvpFame":100000`, true},
 		{"above", 100000, `,"pvpFame":146124`, true},
 		{"missing", 100000, "", false},

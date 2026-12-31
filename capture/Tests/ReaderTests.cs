@@ -81,19 +81,25 @@ public sealed class ReaderTests
     }
 
     [Theory]
-    [InlineData(404_340_000L, 28, 60_651u)]
-    [InlineData(470_041_088L, 28, 70_506u)]
-    [InlineData(974_160_000L, 28, 146_124u)]
-    [InlineData(1_000_000_000L, 0, 100_000u)]
-    [InlineData(999_999_999L, 27, 99_999u)]
-    [InlineData(8_000_000_000L, 28, 1_200_000u)]
-    public void PersonalRewardCountsPremiumOnce(long raw, byte premium, uint expected)
+    [InlineData(404_340_000L, 40_434u)]
+    [InlineData(470_041_088L, 47_004u)]
+    [InlineData(974_160_000L, 97_416u)]
+    [InlineData(999_999_999L, 99_999u)]
+    [InlineData(1_000_000_000L, 100_000u)]
+    [InlineData(8_000_000_000L, 800_000u)]
+    public void PersonalRewardUsesBaseFameRegardlessOfPremium(long raw, uint expected)
     {
         using var source = new PacketSource(() => reader, () => [62000]);
-        source.ReadFrame(Frame([..Gain(raw, premium: premium), ..Reward(raw),
-            ..Death(killerId: 37, victimId: 22)]), At);
-        Assert.Equal((At, "Opponent"), Assert.Single(kills));
-        Assert.Equal(expected, Assert.Single(rewards));
+        // Photon true, false, omitted and null. Only the base amount matters.
+        foreach (byte premium in new byte[] { 28, 27, 0, 8 })
+        {
+            long at = At + kills.Count * 2000;
+            source.ReadFrame(Frame([..Gain(raw, premium: premium), ..Reward(raw),
+                ..Death(killerId: 37, victimId: 22)]), at);
+            Assert.Equal((at, "Opponent"), kills[^1]);
+            Assert.Equal(expected, rewards[^1]);
+        }
+        Assert.Equal(4, kills.Count);
     }
 
     [Fact]
@@ -107,7 +113,7 @@ public sealed class ReaderTests
             [..Gain(amount, actor: 99), ..Reward(amount)],
             [..Gain(amount), ..Reward(amount, actor: 99)],
             [..Gain(amount), ..Reward(amount, target: 99)],
-            [..Gain(amount, premium: 8), ..Reward(amount)],
+            [..Gain(amount), ..Reward(0)],
             [..Gain(0), ..Reward(0)],
             [..Gain(50_000_000_000_000), ..Reward(50_000_000_000_000)]
         ];
@@ -162,7 +168,7 @@ public sealed class ReaderTests
         reader.Read(Death("PA", "Second", killerId: 37, victimId: 45), At + 4);
         reader.Read(Death("PA", killerId: 37, victimId: 22), At + 5);
         reader.Read(Death("PA", killerId: 37, victimId: 22), At + 6);
-        Assert.Equal(new uint?[] {146124, 60651, null}, rewards);
+        Assert.Equal(new uint?[] {97_416, 40_434, null}, rewards);
     }
 
     private static byte[] Join(byte id, string name = "Kahuna")

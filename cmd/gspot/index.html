@@ -1011,10 +1011,10 @@ function renderFame() {
   fameInput.disabled = busy
   $('applyFame').disabled = busy || fameAmount()===min
   $('fameHint').textContent = min?
-    tr('Auto-save at '+min.toLocaleString(locale())+' PvP fame or more, including your Premium bonus. Unconfirmed rewards are skipped. Enter 0 for all kills.',
-       'Автозапись от '+min.toLocaleString(locale())+' PvP-славы с учётом вашего премиум-бонуса. Если сумма неизвестна, запись пропускается. Введите 0 для всех убийств.'):
-    tr('0 allows all kills. The minimum uses your own PvP fame, including Premium.',
-       '0 — все убийства. Учитывается ваша PvP-слава с премиум-бонусом.')
+    tr('Auto-save at '+min.toLocaleString(locale())+' base PvP fame or more. Premium bonuses are excluded. Unconfirmed rewards are skipped. Enter 0 for all kills.',
+       'Автозапись от '+min.toLocaleString(locale())+' PvP-славы без премиум-бонуса. Если сумма неизвестна, запись пропускается. Введите 0 для всех убийств.'):
+    tr('0 allows all kills. The minimum uses your base PvP fame without Premium bonuses.',
+       '0 — все убийства. Учитывается ваша базовая PvP-слава без премиум-бонуса.')
 }
 let captureIssue = ''
 function showDelay() {
@@ -1068,7 +1068,7 @@ function renderCapture({CaptureMode:mode, Capture:c, Folder, Player}) {
     Player+tr(' linked · Masked kills supported',' · Персонаж определён. Убийства в Туманах учитываются.'):
     tr('Change zones once as '+Player+' to link your character for masked kills in the Mists.',
       'Смените локацию за '+Player+', чтобы GSpot распознавал ваши убийства в Туманах, когда имена скрыты.'))
-  const fame = n => n.toLocaleString(locale())+tr(' PvP fame',' PvP-славы')
+  const fame = n => n.toLocaleString(locale())+tr(' base PvP fame',' базовой PvP-славы')
   report('captureDetail', c.Last?Player+' → '+c.Victim+' · '+clock(c.Last)+(c.PvPFame!=null?' · '+fame(c.PvPFame):'')+(c.Result?' · '+c.Result:''):'')
   const skip = c.Skipped
   report('captureSkipped', skip?tr('Skipped ','Пропущено • ')+skip.Victim+' · '+clock(skip.At)+' · '+

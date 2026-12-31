@@ -9,7 +9,7 @@ internal sealed class KillReader(string player, Action<long> activity, Action<lo
     // Rewards precede their death notification. Allow a split across UDP
     // datagrams, but never carry a reward across a zone or a stale event.
     private const int RewardWindowMs = 1000;
-    private readonly record struct FameGain(long At, long Actor, long Base, bool Premium);
+    private readonly record struct FameGain(long At, long Actor, long Base);
     private readonly record struct KillReward(long Victim, FameGain Gain);
     private FameGain? latestGain;
     private readonly List<KillReward> rewards = [];
@@ -73,10 +73,9 @@ internal sealed class KillReader(string player, Action<long> activity, Action<lo
     {
         latestGain = null;
         long actor = Number(fields, 0), amount = Number(fields, 2);
-        if (actor <= 0 || (localId.HasValue && actor != localId) || amount <= 0
-            || (fields.TryGetValue(5, out var premium) && premium is not bool))
+        if (actor <= 0 || (localId.HasValue && actor != localId) || amount <= 0)
             return;
-        latestGain = new FameGain(timestamp, actor, amount, premium is true);
+        latestGain = new FameGain(timestamp, actor, amount);
     }
 
     private void MatchReward(Dictionary<byte, object> fields)
@@ -104,13 +103,10 @@ internal sealed class KillReader(string player, Action<long> activity, Action<lo
         if (timestamp - gain.At is < 0 or > RewardWindowMs)
             return null;
 
-        // SAT FixPoint uses 10,000 units per fame. The personal gain is
-        // before Premium. Apply its 50% once, then count whole fame.
-        const long units = 10_000;
-        if (gain.Base > uint.MaxValue * units)
-            return null;
-        long credited = gain.Base * (gain.Premium ? 3 : 2) / (2 * units);
-        return credited <= uint.MaxValue ? (uint)credited : null;
+        // SAT FixPoint uses 10,000 units per fame. Both events carry
+        // the base amount, so Premium has no effect on the threshold.
+        long baseFame = gain.Base / 10_000;
+        return baseFame <= uint.MaxValue ? (uint)baseFame : null;
     }
 
     protected override void OnEvent(byte code, Dictionary<byte, object> fields)
