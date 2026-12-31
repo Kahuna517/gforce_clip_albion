@@ -32,9 +32,17 @@ Your settings and queue stay on this PC.
    guide. Test detects kills without saving. Enter the game or change
    zones once so GSpot can link your character. Choose Auto-save kills
    when ready and keep Albion in front until the replay saves. Use your
-   NVIDIA shortcut for assists. On a one-minute replay GSpot waits
-   20 seconds for another kill, then counts loot time from the last
-   kill. Confirmed double kills auto-post one replay on both cards when
+   NVIDIA shortcut for assists.
+
+   To filter kills, enter your own Minimum PvP fame per kill and click
+   Apply. 0 allows all kills. For example, 100,000 saves kills worth
+   100,000 or more. GSpot uses your fame including Premium, even with
+   chat hidden. With a minimum set, low or unconfirmed rewards are
+   skipped. Your manual shortcut still works.
+
+   On a one-minute replay GSpot waits 20 seconds for another qualifying
+   kill, then counts loot time from the last qualifying kill.
+   Confirmed double kills auto-post one replay on both cards when
    auto-post for kills is on. No AI account or Restocker is needed.
    Detection reads incoming game events locally. Publisher approval is
    unconfirmed. Review https://albiononline.com/terms_and_conditions
@@ -90,9 +98,18 @@ GSpot running in the Windows tray. See README.md for troubleshooting.
    программа определяет убийства без записи. Войдите в игру или смените
    локацию для привязки персонажа. Включите «Автозапись убийств».
    До сохранения повтора не переключайтесь с Albion. Ассисты сохраняйте
-   вручную. При длине повтора в минуту GSpot ждёт второго убийства
+   вручную.
+
+   В поле «Минимум PvP-славы за убийство» можно задать свой порог.
+   Нажмите «Применить». 0 — все убийства. При пороге 100 000 подходит
+   и ровно 100 000. Учитывается начисленная вам слава с премиум-бонусом,
+   даже если чат скрыт. При включённом фильтре GSpot пропустит убийство,
+   если награда меньше порога или её не удалось подтвердить.
+   Сохранение вручную по-прежнему работает.
+
+   При длине повтора в минуту GSpot ждёт второго подходящего убийства
    20 секунд, затем отсчитывает время на сбор добычи от последнего
-   убийства. При включённой автопубликации убийств один повтор
+   подходящего убийства. При включённой автопубликации один повтор
    подтверждённого двойного убийства попадёт на обе карточки.
    Restocker и аккаунт ИИ не нужны.
    GSpot локально читает входящие события игры. Одобрение издателя

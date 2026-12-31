@@ -15,11 +15,15 @@ Place the resulting `GSpot.Capture.exe` in the `capture` folder beside `GSpot.ex
 
 ## Data flow
 
-The parent sends the character name on one UTF-8 line over stdin. Closing the pipe stops the helper. The helper sends one JSON object per line over stdout. It reports startup, socket changes, the time of a decoded Albion event at most once per second, matching kill times and victim names, and errors. Timestamps are Unix milliseconds.
+The parent sends the character name on one UTF-8 line over stdin. Closing the pipe stops the helper. The helper sends one JSON object per line over stdout. It reports startup, socket changes, the time of a decoded Albion event at most once per second, matching kill times, victim names, personal PvP fame and errors. Timestamps are Unix milliseconds.
 
 Npcap filters by the Europe range from `AlbionServerRegistry`, UDP source ports from `LibpcapPacketProvider` and local adapter addresses. Before decoding, the reader checks that the destination port belongs to `Albion-Online.exe`. Windows supplies the port list every second and immediately when a new port appears. Without a game socket no capture handle stays open.
 
 The parser uses event field 252 and the `DiedEvent` fields for victim ID and name (1 and 2), killer ID and name (9 and 10) and lethal flag (17). A successful `Join` response (operation 2 in field 253) supplies the local ID and character name in fields 0 and 2. Only a matching name links that ID for the current socket. The helper tells the dashboard whether the ID is linked and keeps the ID in memory only. The upstream resolver prioritizes matching IDs. The masked name `PA` alone never confirms a kill.
+
+The optional `pvpFame` value on a kill is the personal award in whole fame. On Albion EU, the observed sequence was `UpdateFame`, `KilledPlayer`, then `Died`. The reader pairs the actor in field 0 and base award in fields 2 and 3 of the first two events respectively. The victim in `KilledPlayer` field 1 and the killer must match the lethal death. Pairs are valid for one second on the same connection and are consumed once. Zone entry clears them.
+
+The credited amount uses the personal `UpdateFame` field 2 in units of 1/10,000, plus 50% when Premium is set in field 5. For example, 404,340,000 units with Premium produced 60,651 in the player's chat. GSpot does not read chat. Missing or conflicting evidence gives `null`. The tray app skips that kill if the player set a positive minimum. Neither a fame gain nor a kill reward by itself requests a replay.
 
 Unsupported or encrypted data cannot confirm a kill. No packets or combat logs are saved. The helper sends nothing to the game. If the server range or event format changes, check the upstream definitions and re-run the tests.
 

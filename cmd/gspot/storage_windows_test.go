@@ -75,7 +75,7 @@ func TestFirstGSpotProfile(t *testing.T) {
 func TestStateRoundTrip(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "state.dpapi")
 	var s state
-	if err := s.load(path); err != nil || s.Live || s.PreferThread || s.Settings.Player != "" || s.postKillDelay().Seconds() != 15 {
+	if err := s.load(path); err != nil || s.Live || s.PreferThread || s.Settings.Player != "" || s.postKillDelay().Seconds() != 15 || s.MinPvPFame != 0 {
 		t.Fatal("unsafe first run", s, err)
 	}
 	if s.AutoPost.enabled() || !s.AutoPost.Kills || s.AutoPost.Assists || s.Language != "en" {
@@ -87,6 +87,7 @@ func TestStateRoundTrip(t *testing.T) {
 	s.AutoPost = autoPostSettings{Assists: true, AssistsSince: time.Date(2026, 12, 22, 12, 0, 0, 0, time.UTC)}
 	s.Settings.Token = "test-discord-secret"
 	s.PostKillSeconds = 21
+	s.MinPvPFame = 100000
 	s.PreferThread = true
 	s.Google.Refresh = "test-google-refresh"
 	s.Cloud = cloudinaryKeys{"test-cloud", "test-key", "test-secret"}

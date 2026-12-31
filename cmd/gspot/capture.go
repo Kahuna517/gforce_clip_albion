@@ -63,12 +63,23 @@ type captureStatus struct {
 	Listening, Watching, Linked bool
 	LastRead, Last, Due         time.Time `json:",omitzero"`
 	Victim, Result, Warning     string
+	PvPFame                     *uint32      `json:",omitempty"`
+	Skipped                     *skippedKill `json:",omitempty"`
+}
+
+// Keep a rejected kill separate from the fight NVIDIA is still saving.
+type skippedKill struct {
+	At      time.Time
+	Victim  string
+	PvPFame *uint32
+	Minimum uint32
 }
 
 type fight struct {
 	first, last, deadline time.Time
 	delay, replayLength   time.Duration
 	victims               []string
+	fameFiltered          bool
 }
 
 func (f fight) saveAt() time.Time {
@@ -107,6 +118,7 @@ type captureSession struct {
 	captureStatus
 	window       windows.HWND
 	replayLength time.Duration
+	minPvPFame   uint32
 	recent       map[string]time.Time
 	pending      fight
 	requests     []fight
@@ -207,9 +219,9 @@ func (s *captureSession) focus(hwnd windows.HWND) {
 	s.window, s.Watching = hwnd, hwnd != 0
 }
 
-func (s *captureSession) observe(at time.Time, name string, delay time.Duration) {
+func (s *captureSession) observe(at time.Time, name string, delay time.Duration, fame *uint32) {
 	// A retransmitted death or a second adapter can report the same kill.
-	if name == "" || at.Before(s.Last) {
+	if name == "" || at.Before(s.Last) || (s.Skipped != nil && at.Before(s.Skipped.At)) {
 		return
 	}
 	if s.recent == nil {
@@ -225,6 +237,13 @@ func (s *captureSession) observe(at time.Time, name string, delay time.Duration)
 		return
 	}
 	s.recent[key] = at
+	// Each kill must qualify by itself. A smaller or unconfirmed reward must
+	// neither start a save nor restart the timer for a previous kill.
+	if s.minPvPFame > 0 && (fame == nil || *fame < s.minPvPFame) {
+		s.Skipped = &skippedKill{At: at, Victim: name, PvPFame: fame, Minimum: s.minPvPFame}
+		return
+	}
+	s.PvPFame, s.Skipped = fame, nil
 	s.Last, s.Victim, s.Warning, s.Result = at, name, "", ""
 	if delay == 0 {
 		s.Result = "Test only. No replay requested."
@@ -236,7 +255,7 @@ func (s *captureSession) observe(at time.Time, name string, delay time.Duration)
 	}
 	if s.Due.IsZero() {
 		// Moving the slider affects the next fight, never a running timer.
-		s.pending = fight{first: at, delay: delay, replayLength: s.replayLength}
+		s.pending = fight{first: at, delay: delay, replayLength: s.replayLength, fameFiltered: s.minPvPFame > 0}
 	}
 	s.pending.last = at
 	s.pending.victims = append(s.pending.victims, name)
@@ -328,7 +347,7 @@ func (s *captureSession) verify(now time.Time, clips []*clip) (changed bool) {
 				name = c.Name
 				// Keep the suggested cut tied to the delay used for this replay.
 				c.PostKillSeconds = int(f.delay / time.Second)
-				if len(f.victims) > 1 {
+				if len(f.victims) > 1 || f.fameFiltered {
 					c.DetectedVictims = f.victims
 				}
 				changed = true
@@ -370,7 +389,7 @@ func (s *captureSession) receive(event packetEvent, now time.Time, delay time.Du
 		}
 		s.LastRead = at
 		if event.Type == "kill" {
-			s.observe(at, event.Victim, delay)
+			s.observe(at, event.Victim, delay, event.PvPFame)
 		}
 	default:
 		return event.failure()
@@ -395,6 +414,7 @@ func (a *app) watchKills(ctx context.Context, folder string, events <-chan packe
 		}
 		a.mu.Lock()
 		mode := a.saving
+		s.minPvPFame = a.MinPvPFame
 		var delay time.Duration
 		if mode != nil && event.Type == "kill" && event.At >= mode.since.UnixMilli() {
 			delay = a.postKillDelay()

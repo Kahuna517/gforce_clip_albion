@@ -206,7 +206,7 @@ func TestBackgroundAndStalePacketsNeverSave(t *testing.T) {
 func detectFight(at time.Time, delay time.Duration) captureSession {
 	var s captureSession
 	s.focus(gameWindow())
-	s.observe(at, "Opponent", delay)
+	s.observe(at, "Opponent", delay, nil)
 	return s
 }
 
@@ -281,11 +281,11 @@ func TestLongLootDelayUsesScheduledTime(t *testing.T) {
 		return response(200, saveAccepted)
 	})
 	s := detectFight(endTime, 30*time.Second)
-	s.observe(endTime.Add(16*time.Second), "opponent", time.Second)
+	s.observe(endTime.Add(16*time.Second), "opponent", time.Second, nil)
 	if !s.Due.Equal(endTime.Add(30 * time.Second)) {
 		t.Fatal("duplicate changed a long timer", s.Due)
 	}
-	s.observe(endTime.Add(18*time.Second), "Second", time.Second)
+	s.observe(endTime.Add(18*time.Second), "Second", time.Second, nil)
 	due := endTime.Add(48 * time.Second)
 	if !s.Due.Equal(due) {
 		t.Fatal("delay was shortened mid-fight or extended indefinitely", s.Due)
@@ -296,7 +296,7 @@ func TestLongLootDelayUsesScheduledTime(t *testing.T) {
 	if err := s.request(t.Context(), dir, due.Add(250*time.Millisecond), gameWindow); err != nil || saves != 1 {
 		t.Fatal("long delay treated as a missed replay", err)
 	}
-	s.observe(endTime.Add(time.Minute), "Third", time.Second)
+	s.observe(endTime.Add(time.Minute), "Third", time.Second, nil)
 	if !s.Due.Equal(endTime.Add(80*time.Second)) || s.pending.delay != time.Second {
 		t.Fatal("next fight ignored the new slider value")
 	}
@@ -306,8 +306,8 @@ func TestRapidKillsShareOneSave(t *testing.T) {
 	s := detectFight(endTime, 5*time.Second)
 	for i, victim := range []string{"Next", "Third"} {
 		at := endTime.Add(time.Duration(i+1) * 4 * time.Second)
-		s.observe(at, victim, 5*time.Second)
-		s.observe(at.Add(time.Second/4), victim, 5*time.Second)
+		s.observe(at, victim, 5*time.Second, nil)
+		s.observe(at.Add(time.Second/4), victim, 5*time.Second, nil)
 		if !s.pending.first.Equal(endTime) || !s.pending.last.Equal(at) || !s.Due.Equal(at.Add(5*time.Second)) || len(s.pending.victims) != i+2 {
 			t.Fatal("lost the start, last kill or delay limit", s)
 		}
@@ -340,7 +340,7 @@ func TestDoubleKillsKeepTheLootDelay(t *testing.T) {
 				t.Fatal("unexpected action", r.URL)
 				return nil
 			})
-			s.observe(endTime, "First", delay)
+			s.observe(endTime, "First", delay, nil)
 			if !s.Due.Equal(endTime.Add(20 * time.Second)) {
 				t.Fatal("first save leaves no time for a second kill", s.Due)
 			}
@@ -348,7 +348,7 @@ func TestDoubleKillsKeepTheLootDelay(t *testing.T) {
 				t.Fatal("saved at the old deadline", err, saves)
 			}
 			second := endTime.Add(gap)
-			s.observe(second, "Second", delay)
+			s.observe(second, "Second", delay, nil)
 			due := second.Add(delay)
 			if !s.Due.Equal(due) {
 				t.Fatal("lost the loot delay after the second kill", s.Due)
@@ -392,7 +392,7 @@ func TestKillAfterSoloSaveStartsANewReplay(t *testing.T) {
 		t.Fatal("first save did not finish", err, s)
 	}
 	next := firstSave.Add(time.Second)
-	s.observe(next, "Next", delay)
+	s.observe(next, "Next", delay, nil)
 	if !s.pending.first.Equal(next) || len(s.pending.victims) != 1 || !s.Due.Equal(next.Add(20*time.Second)) {
 		t.Fatal("next kill was folded into a completed fight", s)
 	}
@@ -438,13 +438,13 @@ func TestDoubleKillTimingProtectsFirstKill(t *testing.T) {
 		seconds := func(n int) time.Duration { return time.Duration(n) * time.Second }
 		s := captureSession{replayLength: seconds(tc.length)}
 		s.focus(gameWindow())
-		s.observe(endTime, "First", seconds(tc.delay))
+		s.observe(endTime, "First", seconds(tc.delay), nil)
 		if s.Due.Sub(endTime) != seconds(tc.firstWait) {
 			t.Fatal("wrong initial wait", tc, s.Due)
 		}
 		// New settings and estimates must not change an active fight.
 		s.replayLength = 10 * time.Second
-		s.observe(endTime.Add(seconds(tc.gap)), "Second", time.Second)
+		s.observe(endTime.Add(seconds(tc.gap)), "Second", time.Second, nil)
 		if s.Due.Sub(endTime) != seconds(tc.finalWait) || !s.pending.coveredBy(s.Due, seconds(tc.length)) {
 			t.Fatal("lost the original timer or first kill", tc, s.Due)
 		}

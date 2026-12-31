@@ -71,8 +71,15 @@ func (c *clip) waitForSecondCard() bool {
 // Two events in the same MP4 alone do not identify a double kill. Both
 // victims must match the deaths that triggered this particular save.
 func (c *clip) autoTargets(player string) []replay.Kill {
-	if len(c.Kills) == 1 && len(c.DetectedVictims) == 0 {
-		return c.Kills
+	if len(c.Kills) == 1 {
+		// A filtered save may also contain footage of a low-fame kill.
+		// Only the qualifying victim's card can trigger an automatic post.
+		k := c.Kills[0]
+		if len(c.DetectedVictims) == 0 || (len(c.DetectedVictims) == 1 && k.Role == "Kill" &&
+			strings.EqualFold(k.Killer, player) && strings.EqualFold(k.Victim, c.DetectedVictims[0])) {
+			return c.Kills
+		}
+		return nil
 	}
 	if len(c.DetectedVictims) != 2 || len(c.Kills) != 2 {
 		return nil

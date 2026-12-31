@@ -22,6 +22,7 @@ type packetEvent struct {
 	Listening, Linked bool
 	At                int64
 	Victim, Message   string
+	PvPFame           *uint32 // nil means the reader could not confirm a personal reward.
 }
 
 func readerPath() (string, error) {

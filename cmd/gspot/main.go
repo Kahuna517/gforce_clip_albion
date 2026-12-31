@@ -223,6 +223,7 @@ func (a *app) status(w http.ResponseWriter) {
 		"PreferThread": a.PreferThread, "Language": a.Language,
 		"AutoPost": a.AutoPost.enabled(), "AutoKills": a.AutoPost.Kills, "AutoAssists": a.AutoPost.Assists,
 		"CaptureMode": a.CaptureMode, "Capture": capture,
+		"MinPvPFame":      a.MinPvPFame,
 		"Update":          a.updates.Status(),
 		"PostKillSeconds": a.postKillDelay().Seconds(), "MaxPostKillSeconds": maxPostKillSeconds,
 		"ReplaySeconds": length.Seconds(), "DoubleKillWait": doubleKillWait(length).Seconds(),
@@ -247,6 +248,7 @@ func (a *app) action(w http.ResponseWriter, r *http.Request) (string, error) {
 		Connection                       string
 		CaptureMode                      *string
 		PostKillSeconds                  int
+		MinPvPFame                       *uint32
 		PreferThread                     *bool
 		AutoPost, AutoKills, AutoAssists *bool
 		Confirmed                        bool
@@ -309,6 +311,11 @@ func (a *app) action(w http.ResponseWriter, r *http.Request) (string, error) {
 			return "", fmt.Errorf("choose a delay from 1 to %d seconds after a kill", maxPostKillSeconds)
 		}
 		a.PostKillSeconds = in.PostKillSeconds
+	case "/capture-fame":
+		if in.MinPvPFame == nil {
+			return "", errors.New("enter a minimum PvP fame amount or 0 to turn off the filter")
+		}
+		a.MinPvPFame = *in.MinPvPFame
 	case "/video-host":
 		if err := a.checkSwitch(in.Connection); err != nil {
 			return "", err

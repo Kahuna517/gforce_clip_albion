@@ -25,7 +25,7 @@ try
 {
     using var source = new PacketSource(() => new KillReader(player,
         at => Send(new { type = "traffic", at }),
-        (at, victim) => Send(new { type = "kill", at, victim })), AlbionPorts.Current);
+        (at, victim, pvpFame) => Send(new { type = "kill", at, victim, pvpFame })), AlbionPorts.Current);
     source.Refresh();
     Send(new { type = "ready", listening = source.Listening });
     long nextRefresh = Environment.TickCount64 + 1000;

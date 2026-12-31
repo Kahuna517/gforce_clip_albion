@@ -10,11 +10,16 @@ public sealed class ReaderTests
     private const long At = 1_798_000_000_000;
     private readonly List<long> activity = [];
     private readonly List<(long, string)> kills = [];
+    private readonly List<uint?> rewards = [];
     private readonly KillReader reader;
 
     public ReaderTests()
     {
-        reader = new KillReader("Kahuna", activity.Add, (at, victim) => kills.Add((at, victim)));
+        reader = new KillReader("Kahuna", activity.Add, (at, victim, fame) =>
+        {
+            kills.Add((at, victim));
+            rewards.Add(fame);
+        });
     }
 
     // Synthetic Photon SendReliable event. The field positions and types
@@ -32,12 +37,132 @@ public sealed class ReaderTests
             10, 7, (byte)actor.Length, ..actor,
             ..(lethal.HasValue ? new byte[] { 17, (byte)(lethal.Value ? 28 : 27) } : Array.Empty<byte>())
         ];
+        return Event(fields);
+    }
+
+    private static byte[] Event(byte[] fields)
+    {
         byte[] packet = [
             0,1,0,1, 0,0,0,1, 0,0,0,0,
             6,0,1,0, 0,0,0,0, 0,0,0,1, 0xf3,4, ..fields
         ];
         BinaryPrimitives.WriteInt32BigEndian(packet.AsSpan(16), packet.Length - 12);
         return packet;
+    }
+
+    private static byte[] Amount(long raw)
+    {
+        using var buffer = new MemoryStream();
+        using var writer = new BinaryWriter(buffer);
+        writer.Write7BitEncodedInt64(checked(raw * 2)); // Photon positive compressed long
+        return buffer.ToArray();
+    }
+
+    private static byte[] Gain(long raw, byte actor = 37, byte premium = 28)
+    {
+        const int code = (int)EventCodes.UpdateFame;
+        return Event([
+            1, (byte)(premium == 0 ? 4 : 5),
+            252, 4, (byte)code, (byte)(code >> 8),
+            0, 15, actor, 1, 10, ..Amount(7_000_000_000_000),
+            2, 10, ..Amount(raw),
+            ..(premium == 0 ? Array.Empty<byte>() : new byte[] { 5, premium })
+        ]);
+    }
+
+    private static byte[] Reward(long raw, byte actor = 37, byte target = 22)
+    {
+        const int code = (int)EventCodes.KilledPlayer;
+        return Event([
+            1, 5, 252, 4, (byte)code, (byte)(code >> 8),
+            0, 15, actor, 1, 15, target, 2, 7, 8, .."Opponent"u8,
+            3, 10, ..Amount(raw)
+        ]);
+    }
+
+    [Theory]
+    [InlineData(404_340_000L, 28, 60_651u)]
+    [InlineData(470_041_088L, 28, 70_506u)]
+    [InlineData(974_160_000L, 28, 146_124u)]
+    [InlineData(1_000_000_000L, 0, 100_000u)]
+    [InlineData(999_999_999L, 27, 99_999u)]
+    [InlineData(8_000_000_000L, 28, 1_200_000u)]
+    public void PersonalRewardCountsPremiumOnce(long raw, byte premium, uint expected)
+    {
+        using var source = new PacketSource(() => reader, () => [62000]);
+        source.ReadFrame(Frame([..Gain(raw, premium: premium), ..Reward(raw),
+            ..Death(killerId: 37, victimId: 22)]), At);
+        Assert.Equal((At, "Opponent"), Assert.Single(kills));
+        Assert.Equal(expected, Assert.Single(rewards));
+    }
+
+    [Fact]
+    public void GainsMustMatchTheKillerVictimAndReward()
+    {
+        const long amount = 404_340_000L;
+        reader.Read(Join(37), At);
+        var death = Death("PA", killerId: 37, victimId: 22);
+        byte[][] unrelated = [
+            Gain(amount), Reward(amount), [..Gain(amount), ..Reward(amount + 1)],
+            [..Gain(amount, actor: 99), ..Reward(amount)],
+            [..Gain(amount), ..Reward(amount, actor: 99)],
+            [..Gain(amount), ..Reward(amount, target: 99)],
+            [..Gain(amount, premium: 8), ..Reward(amount)],
+            [..Gain(0), ..Reward(0)],
+            [..Gain(50_000_000_000_000), ..Reward(50_000_000_000_000)]
+        ];
+        long at = At;
+        foreach (var events in unrelated)
+        {
+            at += 2000;
+            reader.Read(events, at);
+            reader.Read(death, at + 1);
+        }
+        Assert.Equal(unrelated.Length, kills.Count);
+        Assert.All(rewards, value => Assert.Null(value));
+    }
+
+    [Fact]
+    public void NoFameNoticeSeparatesAnEarlierGainFromTheKill()
+    {
+        const int noFame = (int)EventCodes.KillRewardedNoFame;
+        reader.Read(Gain(404_340_000), At);
+        reader.Read(Event([1, 1, 252, 4, (byte)(noFame & 255), (byte)(noFame >> 8)]), At + 1);
+        reader.Read(Reward(404_340_000), At + 2);
+        reader.Read(Death(killerId: 37, victimId: 22), At + 3);
+        Assert.Null(Assert.Single(rewards));
+    }
+
+    [Fact]
+    public void GainCannotCrossAZoneKnockdownOrStaleWindow()
+    {
+        byte[] pair = [..Gain(404_340_000), ..Reward(404_340_000)];
+        var death = Death("PA", killerId: 37, victimId: 22);
+        reader.Read(Join(37), At);
+        reader.Read(pair, At + 1);
+        reader.Read(Join(37), At + 2);
+        reader.Read(death, At + 3);
+        reader.Read(pair, At + 4);
+        reader.Read(Death("PA", lethal: false, killerId: 37, victimId: 22), At + 5);
+        reader.Read(death, At + 6);
+        reader.Read(pair, At + 7);
+        reader.Read(death, At + 2000);
+        Assert.Equal(3, kills.Count);
+        Assert.All(rewards, value => Assert.Null(value));
+    }
+
+    [Fact]
+    public void TwoAwardsAcrossDatagramsAreConsumedOncePerVictim()
+    {
+        reader.Read(Join(37), At);
+        reader.Read(Gain(404_340_000), At + 1);
+        reader.Read(Reward(404_340_000), At + 2);
+        reader.Read([..Gain(974_160_000), ..Reward(974_160_000, target: 45)], At + 3);
+        Assert.Empty(kills);
+        reader.Read(Death("PA", "Second", killerId: 37, victimId: 45), At + 4);
+        reader.Read(Death("PA", killerId: 37, victimId: 22), At + 5);
+        reader.Read(Death("PA", killerId: 37, victimId: 22), At + 6);
+        Assert.Equal(new uint?[] {146124, 60651, null}, rewards);
     }
 
     private static byte[] Join(byte id, string name = "Kahuna")
@@ -116,7 +241,7 @@ public sealed class ReaderTests
     {
         ushort[] owned = [62000];
         using var source = new PacketSource(
-            () => new KillReader("Kahuna", activity.Add, (at, victim) => kills.Add((at, victim))),
+            () => new KillReader("Kahuna", activity.Add, (at, victim, _) => kills.Add((at, victim))),
             () => owned);
         source.UpdatePorts();
         source.ReadFrame(Frame(Death(), 61000), At);

@@ -26,6 +26,7 @@ var russianMessages = strings.NewReplacer(
 	"cannot read the replay folder. Check the path and folder permissions", "Не удалось открыть папку с повторами. Проверьте путь и права доступа к папке.",
 	"enter the Discord bot token", "Введите токен бота Discord",
 	"choose a capture mode", "Выберите режим записи",
+	"enter a minimum PvP fame amount or 0 to turn off the filter", "Введите минимум PvP-славы или 0, чтобы отключить фильтр",
 	"choose how to remove the replay and confirm permanent deletion separately", "Выберите способ удаления повтора. Удаление файла навсегда нужно подтвердить отдельно.",
 	errRemoveChanged.Error(), "Статус повтора изменился или идёт публикация. Закройте это окно и проверьте очередь.",
 	errOriginalChanged.Error(), "Исходный MP4 отсутствует или изменён. Файлы не удалены. Можно убрать карточку из очереди.",

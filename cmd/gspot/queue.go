@@ -87,6 +87,7 @@ type state struct {
 	// A choice made for the old screen reader does not opt into Npcap.
 	CaptureMode     string `json:"PacketCaptureMode,omitempty"`
 	PostKillSeconds int    `json:",omitempty"`
+	MinPvPFame      uint32 `json:",omitempty"`
 	PreferThread    bool   `json:",omitempty"`
 	AutoPost        autoPostSettings
 	Language        string
