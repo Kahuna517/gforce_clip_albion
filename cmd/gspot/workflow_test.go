@@ -161,6 +161,54 @@ func TestWorkflowWithReplyPermissionFailure(t *testing.T) {
 	}
 }
 
+func TestChangeDiscordChannelKeepsCapture(t *testing.T) {
+	a := testPostApp()
+	a.Settings.Folder = t.TempDir()
+	a.Settings.Example = "https://discord.com/channels/11/44/1000"
+	a.Settings.Token = "test-token"
+	a.CaptureMode = autoSave
+	a.capture.Linked = true
+	a.stopCapture = func() { t.Fatal("channel change stopped the capture reader") }
+	a.setAutoPost(true, true, false, endTime)
+	a.Clips = []*clip{waiting("pending")}
+	old := a.Settings
+	mockHTTP(t, func(r *http.Request) *http.Response {
+		switch r.Method + " " + r.Host + r.URL.Path {
+		case "GET discord.com/api/v10/channels/88/messages/1234":
+			return response(403, "")
+		case "GET discord.com/api/v10/channels/77/messages/1234":
+			if r.Header.Get("Authorization") != "Bot test-token" {
+				t.Fatal("saved bot token was not reused")
+			}
+			return response(200, sampleMessage)
+		case "GET gameinfo-ams.albiononline.com/api/gameinfo/events/475299809":
+			return response(200, sampleEvent)
+		default:
+			t.Fatalf("unexpected request %s %s", r.Method, r.URL)
+			return nil
+		}
+	})
+	input := map[string]string{
+		"folder": old.Folder, "player": old.Player, "example": "https://discord.com/channels/11/88/1234",
+	}
+	if w := request(a, "POST", "/settings", input); w.Code != 400 || a.Settings != old || !a.AutoPost.enabled() {
+		t.Fatal("settings changed while sharing was on", w.Body)
+	}
+	if w := request(a, "POST", "/mode", map[string]bool{"live": false}); w.Code != 200 || a.AutoPost.enabled() || a.Clips[0].Phase != "skipped" {
+		t.Fatal("stop sharing did not disable auto-post and skip pending clips", w.Body)
+	}
+	if w := request(a, "POST", "/settings", input); w.Code != 400 || a.Settings != old || a.Live {
+		t.Fatal("failed verification changed the channel or resumed sharing", w.Body)
+	}
+	input["example"] = "https://discord.com/channels/11/77/1234"
+	if w := request(a, "POST", "/settings", input); w.Code != 200 || a.Settings.Channel != "77" || a.Settings.Token != old.Token {
+		t.Fatal("channel change failed", w.Body)
+	}
+	if a.CaptureMode != autoSave || !a.capture.Linked || a.Live || a.AutoPost.enabled() {
+		t.Fatal("channel change disturbed capture or resumed sharing")
+	}
+}
+
 func TestPageAndCredentialIsolation(t *testing.T) {
 	a := &app{state: state{
 		Settings: settings{Token: "secret-discord"},

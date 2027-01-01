@@ -42,11 +42,12 @@ input::placeholder{color:#777f90}
 label{display:block;font-weight:600;color:#dee3ec;margin:16px 0 0;font-size:13px}
 aside,article,.empty{background:var(--panel);border:1px solid var(--border);border-radius:14px;align-self:start}
 section{min-width:0}
-aside>div,aside>details{padding:21px 23px}
+aside{min-width:0}
+aside>div,aside>details{padding:17px 20px}
 aside>*+*{border-top:1px solid var(--border)}
 summary{font-size:16px;font-weight:600;cursor:pointer}
 summary::marker{font-size:12px;color:var(--muted)}
-details[open] summary{margin-bottom:13px}
+details[open]>summary{margin-bottom:13px}
 aside p,.small,small{font-size:13px;overflow-wrap:anywhere}
 .small,small{color:var(--muted)}
 small{display:block;margin-top:5px}
@@ -72,6 +73,41 @@ article .row{padding-right:28px;flex-wrap:wrap;row-gap:3px}
 .kill a:hover{text-decoration:underline}
 .error{color:#ffb7ab;background:#361f22;border:1px solid #673439;border-radius:8px;padding:12px 14px;margin-top:16px;overflow-wrap:anywhere}
 #verified,#account,#notice{color:var(--mint)}
+.panelHead,.panelTitle,.disclosure{display:flex;align-items:center;gap:10px}
+.panelHead{justify-content:space-between}
+.panelTitle{font-size:16px;font-weight:600}
+.panelTitle svg{width:19px;height:19px;flex:none;fill:none;stroke:var(--mint);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.panelHead button{margin:0;padding:7px 12px}
+#channelLink{display:inline-block;margin:2px 0 0 29px;font-size:13px;text-decoration:none}
+#channelLink:hover{text-decoration:underline}
+.disclosure{width:100%;text-align:left;list-style:none}
+.disclosure::-webkit-details-marker{display:none}
+.disclosure:after{content:"";flex:none;width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 4px 4px 2px}
+details[open]>.disclosure:after{transform:rotate(225deg);margin-block:4px 0}
+.disclosure small{margin:0 0 0 auto;font-weight:400;text-align:right}
+.disclosure:hover,.disclosure:hover small{color:var(--mint)}
+#editPlayer{border:0;border-top:1px solid var(--border);border-radius:0 0 14px 14px;background:transparent;margin:0;padding:17px 20px}
+#editPlayer:after{transform:rotate(-45deg);margin-block:0}
+.options{margin-top:11px}
+.options>.disclosure{font-size:13px;padding-block:4px;color:#ccd4df}
+.options[open]>.disclosure{color:var(--mint)}
+#dashboard #youtubePanel h2,#guideCard .options>summary,#guideCard #sharingStatus,#guideCard #botSettings>summary{display:none}
+#dashboard #sharingStatus{margin-top:4px}
+#dashboard #captureState{font-size:13px}
+#settingsDialog{width:min(460px,94vw);padding:24px}
+#settingsDialog h2{font-size:21px;letter-spacing:-.3px}
+#settingsDialog p{margin-top:12px}
+#settingsDialog #captureImpact{color:var(--mint);font-weight:600;margin-top:8px}
+#settingsDialog #captureImpact.amber{color:var(--amber)}
+#settingsDialog #botSettings{margin-top:16px}
+#settingsDialog #botSettings summary{font-size:13px;color:var(--muted)}
+#settingsDialog .actions{justify-content:flex-end;gap:8px;margin-top:22px}
+#settingsDialog #cancelSettings{background:transparent}
+#settingsDialog #editTogether{margin-top:8px;padding-inline:0;text-align:left}
+#settingsDialog #pendingHint{margin-top:14px}
+#settingsDialog input[type=url]{font-size:13px}
+#settingsDialog #stopNotice{border-top:1px solid var(--border);margin-top:16px}
+#settingsDialog #stopCost{font-size:13px}
 #captureModes,#hostChoices{display:flex;gap:4px;padding:4px;margin:12px 0 8px;background:#101217;border:1px solid var(--border);border-radius:10px}
 #captureModes button,#hostChoices button{margin:0;flex:1 1 auto;padding:7px 8px;background:transparent;border-color:transparent;color:var(--muted)}
 #captureModes button[aria-pressed=true],#hostChoices button[aria-pressed=true]{color:var(--ink);background:#303641}
@@ -102,8 +138,6 @@ article .row{padding-right:28px;flex-wrap:wrap;row-gap:3px}
 #captureState{font-weight:600;color:var(--mint)}
 #captureDetail{overflow-wrap:anywhere}
 #captureError{margin-top:9px}
-#verified:empty{display:none}
-details[open] #verified{margin-top:5px}
 body:has(dialog[open]){overflow:hidden}
 dialog{padding:0;background:var(--panel);color:var(--ink);border:1px solid #383f4a;border-radius:16px;width:min(890px,96vw);max-width:96vw;max-height:96dvh;box-shadow:0 20px 70px #0009}
 dialog::backdrop{background:#05070ad9}
@@ -215,7 +249,9 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 #guideCard #settings{margin-top:17px;border-top:1px solid var(--border)}
 #guideCard #settings input:disabled{opacity:1;color:#cbd2de}
 #guideCard #settings small{margin-top:6px}
-#guideCard #discordFields small:last-child,#guideCard #save,#guideCard #youtubeGuide,#guideCard #youtubePanel h2,#guideCard #googleHint{display:none}
+#guideCard #botSettings small,#guideCard #youtubeGuide,#guideCard #youtubePanel h2,#guideCard #googleHint{display:none}
+#guideCard #botSettings{margin:0;padding:0;border:0}
+#guideCard #sharing .panelHead{flex-wrap:wrap}
 #guideCard #capturePanel,#guideCard #youtubePanel,#guideCard #sharing{border-top:1px solid var(--border);margin-top:19px;padding-top:18px}
 #guideCard #capturePanel p,#guideCard #youtubePanel p,#guideCard #sharing p{font-size:13px}
 #guideCard #captureModes,#guideCard #delayControl,#guideCard #fameControl{max-width:475px}
@@ -234,6 +270,13 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
   #guideFoot{padding:15px 22px}
 }
 @media(max-width:565px){
+  #settingsDialog{padding:18px}
+  #settingsDialog .actions button{flex-grow:1}
+  .panelHead{flex-wrap:wrap;gap:8px}
+  .panelHead button{padding-inline:10px}
+  .panelTitle{font-size:15px;gap:7px}
+  #channelLink{margin-left:26px}
+  .disclosure{gap:7px}
   #guideToggle span{display:none}
   #guideToggle{padding:7px}
   #languageChoices{grid-template-columns:1fr;gap:9px}
@@ -285,31 +328,32 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 <div id="feed"></div>
 </section>
 <aside>
-<details id="setup" open>
-<summary><span data-ru="Папка с повторами и Discord">Replay folder &amp; Discord</span><small id="verified"></small></summary>
-<form id="settings">
-<fieldset id="replayFields">
-<label><span data-ru="Папка с записями Albion">Albion recording folder</span><input id="folder" required placeholder="D:\Videos\Albion Online" autocomplete="off"></label>
-<small data-ru="Выберите отдельную папку. GSpot проверяет все новые MP4 в ней.">Use a dedicated folder. Every new MP4 here is eligible.</small>
-<label><span data-ru="Имя персонажа">Character name</span><input id="player" required autocomplete="off"></label>
-</fieldset>
-<fieldset id="discordFields">
-<label><span data-ru="Ссылка на сообщение KillBoard">KillBoard message link</span><input id="example" type="url" required placeholder="https://discord.com/channels/…" autocomplete="off"></label>
-<small data-ru="В канале убийств нажмите правой кнопкой на карточку KillBoard#1 и скопируйте ссылку на сообщение.">Right-click a KillBoard#1 card in your kills channel and select Copy Message Link.</small>
-<label><span data-ru="Токен бота Discord">Discord bot token</span><input id="token" type="password" placeholder="Paste your bot token" autocomplete="off"></label>
-<small><span data-ru="Используйте отдельного бота с включённым Message Content Intent.">Use a separate bot with Message Content Intent enabled.</span> <a data-ru="Портал разработчиков Discord" href="https://discord.com/developers/applications" target="_blank" rel="noreferrer">Discord developer portal</a></small>
-</fieldset>
-<button class="wide" id="save">Check Discord &amp; watch folder</button>
-</form>
-</details>
+<div id="discordPanel" role="group" aria-labelledby="discordTitle">
+  <div class="panelHead">
+    <div>
+      <h2 id="discordTitle" class="panelTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3 6 21M18 3l-4 18M4 8h17M3 16h17"/></svg>Discord</h2>
+      <a id="channelLink" hidden target="_blank" rel="noreferrer"></a>
+    </div>
+    <button id="changeChannel" disabled>Change channel</button>
+  </div>
+  <small id="verified" role="status" hidden></small>
+</div>
 <div id="capturePanel">
-<h2>NVIDIA Instant Replay</h2>
-<p id="captureSource">Detect your kills from incoming Albion EU packets using Npcap. Your usual shortcut still works.</p>
+<h2 class="panelTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg><span data-ru="Запись повторов">Replay capture</span></h2>
 <div id="captureModes" role="group" aria-label="Kill capture">
   <button id="captureOff" data-ru="Выкл." data-mode="" aria-pressed="true" disabled>Off</button>
   <button id="captureTest" data-ru="Тест" data-mode="test" aria-pressed="false" disabled>Test</button>
   <button id="captureAuto" data-ru="Автозапись убийств" data-mode="auto" aria-pressed="false" disabled>Auto-save kills</button>
 </div>
+<div role="status">
+  <p id="captureState" hidden></p>
+  <small id="captureIdentity" hidden></small>
+  <small id="captureDetail" hidden></small>
+  <small id="captureSkipped" hidden></small>
+</div>
+<div class="error" id="captureError" role="alert" hidden></div>
+<details class="options" id="captureOptions">
+  <summary class="disclosure"><span data-ru="Слава и задержка">Fame &amp; loot delay</span><small id="captureSummary"></small></summary>
 <form id="fameControl" hidden>
   <label for="minPvPFame" data-ru="Минимум PvP-славы за убийство">Minimum PvP fame per kill</label>
   <div class="row">
@@ -331,14 +375,34 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
   <small id="delayEstimate"></small>
 </div>
 <small id="captureHint">Test detects kills without saving. Auto-save keeps a local replay after a kill.</small>
-<div role="status">
-  <p id="captureState" hidden></p>
-  <small id="captureIdentity" hidden></small>
-  <small id="captureDetail" hidden></small>
-  <small id="captureSkipped" hidden></small>
+<p id="captureSource"></p>
+</details>
 </div>
-<div class="error" id="captureError" role="alert" hidden></div>
+<div id="sharing">
+<div class="panelHead">
+  <h2 class="panelTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 8-5M8 14l8 5"/><circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/></svg><span data-ru="Публикация">Sharing</span></h2>
+  <button id="toggle" class="primary" disabled>Enable sharing</button>
 </div>
+<p id="sharingStatus"></p>
+<details class="options" id="postingOptions">
+  <summary class="disclosure"><span data-ru="Автопубликация и ответы">Auto-post &amp; replies</span><small id="postSummary"></small></summary>
+<p id="privacy"></p>
+<label id="threadOption"><input type="checkbox" id="postAsThread" aria-describedby="threadHint" disabled><span data-ru="Публиковать в ветке">Post as a thread</span></label>
+<small id="threadHint" role="status"></small>
+<div id="automatic">
+  <label><input type="checkbox" id="autoPost" aria-describedby="autoHint" disabled><span data-ru="Автопубликация без проверки">Auto-post without review</span></label>
+  <div id="autoRoles" role="group" aria-label="Auto-post events">
+    <label><input type="checkbox" id="autoKills" disabled><span data-ru="Убийства">Kills</span></label>
+    <label><input type="checkbox" id="autoAssists" disabled><span data-ru="Ассисты">Assists</span></label>
+  </div>
+  <small id="autoHint" role="status"></small>
+</div>
+<button id="alerts" data-ru="Уведомлять о клипах для проверки" class="wide" hidden>Notify me when a clip is ready</button>
+</details>
+<div class="error" id="issue" role="alert" hidden></div>
+</div>
+<details id="hostSettings">
+<summary class="disclosure"><span class="panelTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg><span data-ru="Видеосервис">Video hosting</span></span><small id="hostSummary"></small></summary>
 <div id="youtubePanel">
 <h2 data-ru="Видеосервис">Video hosting</h2>
 <p id="account" role="status"></p>
@@ -354,7 +418,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 <p id="switchHint" hidden>Confirm the destination channel in Google. GSpot only asks for upload access.</p>
 <input id="file" type="file" accept=".json" hidden>
 <button id="useYoutube" class="primary wide" hidden data-ru="Использовать YouTube">Use YouTube</button>
-<button id="switch" data-ru="Сменить канал" class="wide" hidden>Switch channel</button>
+<button id="switch" data-ru="Сменить канал YouTube" class="wide" hidden>Switch YouTube channel</button>
 <button id="connect" class="wide">Connect YouTube</button>
 </div>
 <div id="cloudAccount" hidden>
@@ -381,23 +445,10 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 <div class="error" id="hostIssue" role="alert" hidden></div>
 <button id="youtubeGuide" class="textButton wide">Video setup guide</button>
 </div>
-<div id="sharing">
-<h2 data-ru="Публикация">Sharing</h2>
-<p id="privacy"></p>
-<label id="threadOption"><input type="checkbox" id="postAsThread" aria-describedby="threadHint" disabled><span data-ru="Публиковать в ветке">Post as a thread</span></label>
-<small id="threadHint" role="status"></small>
-<div id="automatic">
-  <label><input type="checkbox" id="autoPost" aria-describedby="autoHint" disabled><span data-ru="Автопубликация без проверки">Auto-post without review</span></label>
-  <div id="autoRoles" role="group" aria-label="Auto-post events">
-    <label><input type="checkbox" id="autoKills" disabled><span data-ru="Убийства">Kills</span></label>
-    <label><input type="checkbox" id="autoAssists" disabled><span data-ru="Ассисты">Assists</span></label>
-  </div>
-  <small id="autoHint" role="status"></small>
-</div>
-<button id="toggle" class="primary wide" disabled>Enable sharing</button>
-<button id="alerts" data-ru="Уведомлять о клипах для проверки" class="wide" hidden>Notify me when a clip is ready</button>
-<div class="error" id="issue" role="alert" hidden></div>
-</div>
+</details>
+<button id="editPlayer" class="disclosure" disabled>
+  <span class="panelTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a1 1 0 0 1 1-1h5l3 3h8a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span data-ru="Персонаж и папка">Player &amp; folder</span></span><small id="playerSummary"></small>
+</button>
 </aside>
 </main>
 <main id="wizard" hidden>
@@ -498,7 +549,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
     <p id="guideSignIn" class="guideNote" data-ru="Нажмите «Подключить YouTube» ниже, выберите скачанный JSON и войдите в Google. Проверьте канал и разрешите загрузку видео. Подключение само по себе ничего не публикует.">Click Connect YouTube below, select the downloaded JSON, then sign in with Google. Confirm your channel and allow video uploads. Connecting alone publishes nothing.</p>
   </section>
   <div id="guideControls"></div>
-  <p id="guideSaved" class="guideNote" hidden data-ru="Эти данные уже сохранены. Чтобы изменить их, вернитесь на панель и откройте «Папка с повторами и Discord». При необходимости сначала остановите публикацию.">These settings are saved. To edit them, return to the dashboard and open Replay folder &amp; Discord. Stop sharing first if it’s on.</p>
+  <p id="guideSaved" class="guideNote" hidden></p>
   <div id="guideSharing" hidden>
     <p class="guideNote" data-ru="Перед включением публикации проверьте звук и права бота. Любой, у кого есть ссылка, сможет посмотреть и переслать видео. Сначала проверьте один клип вручную. Автопубликация отправляет весь повтор со звуком.">Check recorded audio and bot permissions before enabling sharing. Anyone with the link can watch and reshare it. Review one clip first. Auto-post sends the whole replay with audio.</p>
     <div id="guideShareControls"></div>
@@ -506,7 +557,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
   <details id="googleHelp" hidden>
     <summary data-ru="Проблемы со входом или загрузкой">Sign-in and upload help</summary>
     <p data-ru="При ошибке доступа проверьте адрес в Test users, тип Desktop app и включённый YouTube Data API v3 в том же проекте. Убедитесь, что выбрали скачанный JSON.">If access is denied, check the Test users email, Desktop app type and YouTube Data API v3 in the same project. Make sure you chose the downloaded JSON.</p>
-    <p data-ru="Для External в режиме Testing доступ к загрузкам истекает через 7 дней. Нажмите «Сменить канал» и войдите снова. После повторного входа при необходимости включите автопубликацию заново.">With External in Testing, upload access expires after 7 days. Use Switch channel to sign in again. Re-enable auto-post afterwards if you use it.</p>
+    <p data-ru="Для External в режиме Testing доступ к загрузкам истекает через 7 дней. Нажмите «Сменить канал YouTube» и войдите снова. После повторного входа при необходимости включите автопубликацию заново.">With External in Testing, upload access expires after 7 days. Use Switch YouTube channel to sign in again. Re-enable auto-post afterwards if you use it.</p>
     <p data-ru="При суточном лимите YouTube дождитесь, когда канал снова сможет загружать видео. Затем нажмите «Повторить загрузку» в очереди.">If YouTube reports a daily limit, wait until your channel can upload again. Then select Retry upload in the queue.</p>
   </details>
   <div id="guideIssue" class="error" role="alert" hidden></div>
@@ -517,6 +568,40 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 </div>
 </section>
 </main>
+<dialog id="settingsDialog" aria-labelledby="settingsTitle" aria-describedby="captureImpact">
+  <h2 id="settingsTitle"></h2>
+  <p id="captureImpact"></p>
+  <div id="stopNotice">
+    <p id="stopReason"></p>
+    <p id="stopCost" class="amber" data-ru="Остановка отключит автопубликацию и пропустит ожидающие повторы. Загруженные видео останутся в сети.">Stopping turns off auto-post and skips pending replays. Uploaded videos stay online.</p>
+  </div>
+  <div id="settingsFields">
+    <form id="settings" method="post" autocomplete="off">
+      <fieldset id="replayFields">
+        <label><span data-ru="Папка с записями Albion">Albion recording folder</span><input id="folder" required placeholder="D:\Videos\Albion Online" autocomplete="off"></label>
+        <small data-ru="Выберите отдельную папку. GSpot проверяет все новые MP4 в ней.">Use a dedicated folder. Every new MP4 here is eligible.</small>
+        <label><span data-ru="Имя персонажа">Character name</span><input id="player" required autocomplete="off"></label>
+      </fieldset>
+      <fieldset id="discordFields">
+        <label><span data-ru="Ссылка на сообщение KillBoard">KillBoard message link</span><input id="example" type="url" required aria-describedby="linkHelp" spellcheck="false" placeholder="https://discord.com/channels/…" autocomplete="off"></label>
+        <small id="linkHelp" data-ru="В нужном канале нажмите правой кнопкой на карточку KillBoard#1 EU и выберите «Копировать ссылку на сообщение».">In the channel you want, right-click a KillBoard#1 EU card and choose Copy Message Link.</small>
+        <details id="botSettings">
+          <summary data-ru="Сменить токен бота">Change bot token</summary>
+          <label><span data-ru="Токен бота Discord">Discord bot token</span><input id="token" type="password" placeholder="Paste your bot token" autocomplete="new-password"></label>
+          <small><span data-ru="Используйте отдельного бота с включённым Message Content Intent.">Use a separate bot with Message Content Intent enabled.</span> <a data-ru="Портал разработчиков Discord" href="https://discord.com/developers/applications" target="_blank" rel="noreferrer">Discord developer portal</a></small>
+        </details>
+      </fieldset>
+    </form>
+    <small id="pendingHint" class="amber" hidden data-ru="При сохранении ожидающие повторы будут пропущены. Файлы останутся на ПК.">Saving skips pending replays. The original files stay on your PC.</small>
+  </div>
+  <div id="settingsIssue" class="error" role="alert" hidden></div>
+  <button id="editTogether" class="textButton" hidden data-ru="Изменить персонажа, папку и Discord вместе">Edit player, folder &amp; Discord together</button>
+  <div class="actions">
+    <button id="cancelSettings" data-ru="Отмена">Cancel</button>
+    <button id="stopToEdit" class="primary" data-ru="Остановить публикацию и продолжить">Stop sharing &amp; continue</button>
+    <button id="save" class="primary" form="settings" disabled>Verify &amp; save</button>
+  </div>
+</dialog>
 <dialog id="removeDialog" aria-labelledby="removeTitle" aria-describedby="removeFile removeSize removeMessage">
   <h2 id="removeTitle"></h2>
   <p id="removeFile"></p>
@@ -589,11 +674,10 @@ function applyLanguage() {
   $('setStart').title = tr('Start at the playhead (I)','Начать с текущей позиции (I)')
   $('setEnd').title = tr('End at the playhead (O)','Закончить на текущей позиции (O)')
   $('jump').title = tr('Seek to estimated event time','Перейти к примерному времени события')
-  $('save').textContent = tr('Check Discord & watch folder','Проверить Discord и отслеживать папку')
   if (viewer.open && edit) updateEditorText()
 }
 function report(id, msg) {
-  $(id).textContent = msg
+  if ($(id).textContent!==msg) $(id).textContent = msg
   $(id).hidden = !msg
 }
 function element(parent, tag, label, cls = '') {
@@ -1040,8 +1124,13 @@ delaySlider.onchange = async () => {
   if (focused && document.activeElement===document.body) delaySlider.focus({preventScroll:true})
 }
 function renderCapture({CaptureMode:mode, Capture:c, Folder, Player}) {
-  $('captureSource').textContent = tr('Npcap checks incoming Albion EU packets for '+(Player?Player+'’s':'your')+' kills. Use your shortcut for assists.',
-    'GSpot определяет убийства '+(Player?'персонажа '+Player:'вашего персонажа')+' по входящим пакетам Albion EU через Npcap. Ассисты сохраняйте вручную.')
+  const minimum = current.MinPvPFame
+  const tooShort = current.ReplaySeconds>0 && current.PostKillSeconds>=current.ReplaySeconds
+  const fameFilter = minimum?minimum.toLocaleString(locale())+'+':tr('All kills','Все убийства')
+  $('captureSummary').textContent = (tooShort?tr('Check delay','Проверьте задержку'):fameFilter)+' · '+current.PostKillSeconds+tr('s',' с')
+  $('captureSummary').classList.toggle('amber',tooShort)
+  $('captureSource').textContent = tr('Npcap detects your Albion EU kills. Use your NVIDIA shortcut for assists.',
+    'Npcap определяет ваши убийства в Albion EU. Ассисты сохраняйте сочетанием клавиш NVIDIA.')
   for (const b of captureButtons) {
     b.setAttribute('aria-pressed', b.dataset.mode===mode)
     b.disabled = busy || ((!Folder || !Player) && b.dataset.mode!=='')
@@ -1084,6 +1173,8 @@ function hostLabel(host) {
 }
 function renderHosting(data) {
   const {VideoHost,CloudName,Connected,YouTubeConnected,CanSwitch} = data
+  $('hostSummary').textContent = !Connected?tr('Not connected','Не подключён'):
+    VideoHost==='cloudinary'?tr('Cloudinary · Public','Cloudinary · Открыто'):tr('YouTube · Unlisted','YouTube · По ссылке')
   const cloud = hostPane==='cloudinary', blocked = busy || !CanSwitch
   for (const b of hostButtons) {
     b.setAttribute('aria-pressed',b.dataset.host===hostPane)
@@ -1150,8 +1241,15 @@ $('useYoutube').onclick = $('useCloud').onclick = () => post('/video-host',{vide
 function renderSharing(data) {
   const {Live,Connected,Folder,AutoPost,AutoKills,AutoAssists,PreferThread} = data
   $('toggle').textContent = Live?tr('Stop sharing','Остановить публикацию'):tr('Enable sharing','Включить публикацию')
-  $('toggle').className = Live?'wide':'primary wide'
-  $('toggle').disabled = busy || !Folder || !Connected
+  $('toggle').className = Live?'':'primary'
+  $('toggle').disabled = busy || (!Live && (!Folder || !Connected))
+  const roles = AutoKills && AutoAssists?tr('kills & assists','убийства и ассисты'):
+    AutoKills?tr('kills','убийства'):tr('assists','ассисты')
+  $('sharingStatus').textContent = !Folder?tr('Connect Discord first.','Сначала подключите Discord.'):
+    !Connected?tr('Connect an account under Video hosting.','Подключите аккаунт в разделе «Видеосервис».'):
+    !Live?tr('Preview only · Replays stay on this PC','Только просмотр · Повторы остаются на ПК'):
+    AutoPost?tr('Auto-posting ','Автопубликация · ')+roles:tr('Review each replay before sharing','Проверка каждого повтора перед публикацией')
+  $('postSummary').textContent = PreferThread?tr('Threads','Ветки'):tr('Replies','Ответы')
   $('privacy').textContent = !Live?
     tr('Preview keeps clips on your PC. Enable sharing to review and share new matches.','В режиме просмотра записи остаются на ПК. Включите публикацию, чтобы делиться новыми повторами.'):
     AutoPost?tr('Auto-post is on. Other matches still wait for review.','Автопубликация включена. Остальные совпадения ждут проверки.'):
@@ -1224,13 +1322,23 @@ $('checkAgain').onclick = checkPC
 // The wizard and dashboard share the actual controls and their existing actions.
 function showGuide(step) {
   const active = step>=0
+  // The guide shows the full controls. Restore the dashboard's disclosure
+  // choices when the user returns.
+  for (const panel of [$('captureOptions'),$('postingOptions'),$('botSettings')]) {
+    if (guideStep<0 && active) panel.dataset.wasOpen = String(panel.open)
+    panel.open = active || panel.dataset.wasOpen==='true'
+  }
   guideStep = step
   $('dashboard').hidden = active
   $('wizard').hidden = !active
   guidePages.forEach((section,i)=>section.hidden = step!==i)
-  $('setup').append($('settings'))
-  document.querySelector('#dashboard aside').append($('capturePanel'),$('youtubePanel'),$('sharing'))
-  if (step===2 || step===3) $('guideControls').append($('settings'))
+  $('settingsFields').prepend($('settings'))
+  $('discordPanel').after($('capturePanel'),$('sharing'))
+  $('hostSettings').append($('youtubePanel'))
+  if (step===2 || step===3) {
+    if (current.Folder) loadSavedSettings()
+    $('guideControls').append($('settings'))
+  }
   if (step===4) $('guideControls').append($('capturePanel'))
   if (step===5) {
     $('guideControls').append($('youtubePanel'))
@@ -1257,11 +1365,12 @@ function renderGuide() {
   $('guideToggle').setAttribute('aria-label',label)
   $('guideToggle').title = label
   $('guideToggle').querySelector('path').setAttribute('d',active?'M7 7l6 6m0-6-6 6':'M7.8 7.4a2.25 2.25 0 1 1 3.5 2c-1 .65-1.3.8-1.3 2M10 14h.01')
-  for (const [id,i] of [['replayFields',2],['discordFields',3]]) {
-    $(id).hidden = active && guideStep!==i
-    $(id).disabled = active && (guideStep!==i || saved || busy)
-  }
   if (!active) return
+  for (const [id,i] of [['replayFields',2],['discordFields',3]]) {
+    $(id).hidden = guideStep!==i
+    $(id).disabled = guideStep!==i || saved || busy
+  }
+  $('save').disabled = saved || busy
   const step = guideStep, page = step+1
   document.title = guidePages[step].querySelector('h1').textContent+' · GSpot'
   $('guideProgress').textContent = tr('Step '+page+' of '+guidePages.length,'Шаг '+page+' из '+guidePages.length)
@@ -1276,6 +1385,11 @@ function renderGuide() {
     step===3 && !saved?tr('Verify Discord','Проверить Discord'):
     tr('Next','Далее')
   $('guideSaved').hidden = !saved || (step!==2 && step!==3)
+  $('guideSaved').textContent = step===3?
+    tr('To change Discord, choose Change channel on the dashboard. Capture can stay on. GSpot will ask you to stop sharing if needed.',
+       'Чтобы сменить канал Discord, нажмите «Сменить канал» на панели. Запись можно оставить включённой. При необходимости GSpot предложит остановить публикацию.'):
+    tr('To edit these settings, open Player & folder on the dashboard. Changing either turns off capture.',
+       'Чтобы изменить эти данные, откройте «Персонаж и папка» на панели. При смене персонажа или папки запись отключится.')
   $('guideVerified').textContent = current.Sample?tr('Discord verified · ','Discord проверен · ')+current.Sample:''
   $('guideUploadIntro').textContent = current.Live?
     tr('Sharing is on. Finish returns to your queue and keeps the settings shown below.','Публикация включена. Нажмите «Готово», чтобы вернуться к очереди с текущими настройками.'):
@@ -1293,11 +1407,131 @@ function renderGuide() {
   if (step===1) renderChecks()
 }
 
+const settingsDialog = $('settingsDialog')
+let settingsSection, verifiedChannel = ''
+
+function renderDestinations() {
+  const {Folder,Player,Example,Sample,Live} = current
+  $('changeChannel').textContent = Folder?tr('Change channel','Сменить канал'):tr('Connect Discord','Подключить Discord')
+  $('changeChannel').disabled = $('editPlayer').disabled = busy && !settingsDialog.open
+  $('playerSummary').textContent = Player || tr('Set up','Настроить')
+  const channel = Example.match(/^https:\/\/discord\.com\/channels\/\d+\/(\d+)\/\d+$/)
+  $('channelLink').hidden = !channel
+  if (channel) {
+    $('channelLink').href = Example.slice(0,Example.lastIndexOf('/'))
+    $('channelLink').textContent = tr('Open channel','Открыть канал')+' ↗'
+    $('channelLink').title = tr('Channel ID ','ID канала ')+channel[1]
+  }
+  if (Live || verifiedChannel!==Example) verifiedChannel = ''
+  report('verified',verifiedChannel?tr('Channel saved · ','Канал сохранён · ')+Sample+
+    tr('. Enable sharing below when ready.','. Когда будете готовы, включите публикацию ниже.'):'')
+  $('token').required = !Folder
+  $('token').placeholder = Folder?tr('Leave blank to keep saved token','Оставьте пустым, чтобы сохранить токен'):tr('Paste your bot token','Вставьте токен бота')
+  if (settingsDialog.open) renderSettingsEditor()
+}
+
+function renderSettingsEditor() {
+  const {Live,CaptureMode,Clips} = current
+  const discordOnly = settingsSection==='discord', playerOnly = settingsSection==='player'
+  $('settingsTitle').textContent = discordOnly?tr('Change Discord channel','Сменить канал Discord'):
+    playerOnly?tr('Player & folder','Персонаж и папка'):tr('Player, folder & Discord','Персонаж, папка и Discord')
+  const impact = !CaptureMode?tr('Replay capture stays off.','Запись повторов останется выключенной.'):
+    discordOnly?tr('You can leave replay capture on.','Запись повторов можно оставить включённой.'):
+      tr('Changing your player or folder turns off replay capture.','При смене персонажа или папки запись повторов отключится.')
+  $('captureImpact').textContent = (Live?'':tr('Sharing is off. ','Публикация выключена. '))+impact
+  $('captureImpact').classList.toggle('amber',!discordOnly && !!CaptureMode)
+  $('stopReason').textContent = discordOnly?
+    tr('Stop sharing first. Then paste a KillBoard message link from the new channel.','Сначала остановите публикацию. Затем вставьте ссылку на сообщение KillBoard из нового канала.'):
+    tr('Stop sharing before editing your player or folder.','Сначала остановите публикацию, чтобы изменить персонажа или папку.')
+  $('stopNotice').hidden = $('stopToEdit').hidden = !Live
+  $('settingsFields').hidden = $('save').hidden = Live
+  $('stopToEdit').disabled = $('cancelSettings').disabled = busy
+  $('replayFields').hidden = discordOnly
+  $('discordFields').hidden = playerOnly
+  $('replayFields').disabled = discordOnly || Live || busy
+  $('discordFields').disabled = playerOnly || Live || busy
+  $('editTogether').hidden = Live || busy || settingsSection==='both' || $('settingsIssue').hidden
+  $('pendingHint').hidden = !Clips.some(c=>['waiting','choose','ready','retry','failed'].includes(c.Phase))
+  $('save').textContent = busy?tr('Checking Discord…','Проверяем Discord…'):
+    discordOnly?tr('Verify & save channel','Проверить и сохранить канал'):tr('Save changes','Сохранить')
+  updateSaveButton()
+}
+
+function updateSaveButton() {
+  const input = settingsInput(settingsSection)
+  const changed = input.folder.trim()!==current.Folder || input.player.trim()!==current.Player ||
+    input.example.trim()!==current.Example || input.token.trim()!==''
+  $('save').disabled = busy || current.Live || !changed
+}
+
+function focusSettings(id = settingsSection==='discord'?'example':'folder') {
+  const field = $(id)
+  field.focus()
+  field.select()
+  field.scrollLeft = 0
+}
+
+function loadSavedSettings() {
+  $('folder').value = current.Folder
+  $('player').value = current.Player
+  $('example').value = current.Example
+  $('token').value = ''
+}
+
+function openSettings(section) {
+  if (!current.Folder) {
+    showGuide(2)
+    return
+  }
+  settingsSection = section
+  loadSavedSettings()
+  $('botSettings').open = false
+  report('settingsIssue','')
+  renderSettingsEditor()
+  settingsDialog.showModal()
+  if (!current.Live) focusSettings()
+}
+$('changeChannel').onclick = () => openSettings('discord')
+$('editPlayer').onclick = () => openSettings('player')
+// The server checks both settings in one operation. A moved folder and an
+// inaccessible old card must be correctable without losing either edit.
+$('editTogether').onclick = () => {
+  const field = settingsSection==='discord'?'folder':'example'
+  settingsSection = 'both'
+  report('settingsIssue','')
+  renderSettingsEditor()
+  focusSettings(field)
+}
+$('botSettings').ontoggle = () => {
+  if (!settingsDialog.open) return
+  if (!$('botSettings').open) $('token').value = ''
+  updateSaveButton()
+}
+$('settings').oninput = () => {
+  if (!settingsDialog.open) return
+  report('settingsIssue','')
+  $('editTogether').hidden = true
+  updateSaveButton()
+}
+$('cancelSettings').onclick = () => settingsDialog.close()
+settingsDialog.oncancel = e => { if (busy) e.preventDefault() }
+settingsDialog.onclose = () => { $('token').value = '' }
+$('stopToEdit').onclick = async () => {
+  if (await post('/mode',{live:false}) && !current.Live) focusSettings()
+}
+
 function replayInput() {
   return {folder:$('folder').value,player:$('player').value}
 }
-async function saveSettings() {
-  return post('/settings',{...replayInput(),example:$('example').value,token:$('token').value})
+function settingsInput(section) {
+  // A channel edit must never submit a draft change to the player or folder.
+  const replay = section==='discord'?{folder:current.Folder,player:current.Player}:replayInput()
+  const example = section==='player'?current.Example:$('example').value
+  const token = section!=='player' && $('botSettings').open?$('token').value:''
+  return {...replay,example,token}
+}
+function saveSettings() {
+  return post('/settings',settingsInput(settingsDialog.open?settingsSection:'both'))
 }
 async function nextStep() {
   if (busy) return
@@ -1358,12 +1592,10 @@ function render(data) {
     b.disabled = busy
     b.setAttribute('aria-pressed',b.lang===data.Language)
   }
-  const {Folder,Player,Example,Sample,Live,Connected,Clips} = data
+  const {Folder,Player,Live,Clips} = data
   if (!initialized) {
-    $('folder').value = Folder
-    $('player').value = Player
-    $('example').value = Example
-    $('setup').open = !Folder
+    loadSavedSettings()
+    $('hostSettings').open = !!signIn && !returnToGuide
     initialized = true
     if (returnToGuide) showGuide(5)
     else if (!Folder) showGuide(0)
@@ -1381,10 +1613,7 @@ function render(data) {
     tr('Use your usual NVIDIA Instant Replay shortcut. GSpot keeps watching from the Windows tray when you close this tab.',
        'Используйте обычное сочетание клавиш NVIDIA Instant Replay. После закрытия вкладки GSpot продолжит работу в трее Windows.')
   $('empty').hidden = Clips.length>0
-  $('verified').textContent = Sample?tr('Verified · ','Проверено · ')+Sample:''
-  $('token').required = !Folder
-  $('token').placeholder = Folder?tr('Leave blank to keep saved token','Оставьте пустым, чтобы сохранить токен'):tr('Paste your bot token','Вставьте токен бота')
-  $('save').disabled = Live || busy
+  renderDestinations()
   renderCapture(data)
   renderHosting(data)
   if (signIn) report('notice',signIn==='connected'?tr('Google sign-in complete.','Вход в Google выполнен.'):tr('Sign-in cancelled. Connection unchanged.','Вход отменён. Канал остался прежним.'))
@@ -1414,6 +1643,7 @@ async function post(path, body) {
   busy = true
   report('issue','')
   report('guideIssue','')
+  if (settingsDialog.open) report('settingsIssue','')
   const hosting = path==='/cloudinary' || path==='/video-host'
   if (hosting) report('hostIssue','')
   const captureChange = path === '/capture' || path === '/capture-delay' || path === '/capture-fame'
@@ -1421,10 +1651,7 @@ async function post(path, body) {
   if (viewer.open) report('videoIssue','')
   if (removal.open) report('removeIssue','')
   render(current)
-  if (path === '/settings') {
-    $('save').textContent = tr('Checking Discord…','Проверяем Discord…')
-    if (guideStep===3) $('guideNext').textContent = $('save').textContent
-  }
+  if (path === '/settings' && guideStep===3) $('guideNext').textContent = tr('Checking Discord…','Проверяем Discord…')
   try {
     const response = await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
     if (!response.ok) throw Error(await response.text())
@@ -1433,17 +1660,19 @@ async function post(path, body) {
     if (path === '/settings') {
       captureIssue = ''
       $('token').value = ''
-      $('setup').open = false
+      if (settingsDialog.open) {
+        verifiedChannel = settingsSection==='player'?'':body.example.trim()
+        settingsDialog.close()
+      }
     }
     return true
   } catch (e) {
-    const target = removal.open?'removeIssue':viewer.open?'videoIssue':captureChange?'captureError':hosting?'hostIssue':guideStep>=0?'guideIssue':'issue'
+    const target = settingsDialog.open?'settingsIssue':removal.open?'removeIssue':viewer.open?'videoIssue':captureChange?'captureError':hosting?'hostIssue':guideStep>=0?'guideIssue':'issue'
     if (captureChange) captureIssue = e.message
     report(target,e.message)
     $(target).scrollIntoView({block:'nearest'})
   } finally {
     busy = false
-    $('save').textContent = tr('Check Discord & watch folder','Проверить Discord и отслеживать папку')
     await refresh()
   }
 }
@@ -1479,7 +1708,7 @@ for (const option of [$('autoPost'),$('autoKills'),$('autoAssists')]) option.onc
 $('settings').onsubmit = e => {
   e.preventDefault()
   if (guideStep>=0) nextStep()
-  else saveSettings()
+  else if (settingsDialog.open && !$('save').disabled) saveSettings()
 }
 for (const b of captureButtons) {
   b.onclick = () => {
@@ -1520,8 +1749,8 @@ $('file').onchange = async () => {
 }
 $('toggle').onclick = () => {
   const question = current.Live?
-    tr('Stop sharing, turn off auto-post and skip pending clips? Uploaded videos will stay online.',
-      'Остановить публикацию, отключить автопубликацию и пропустить ожидающие клипы? Уже загруженные видео останутся в сети.'):
+    tr('Stop sharing, turn off auto-post and skip pending clips? Replay capture stays unchanged. Uploaded videos stay online.',
+      'Остановить публикацию, отключить автопубликацию и пропустить ожидающие клипы? Режим записи не изменится. Уже загруженные видео останутся в сети.'):
     tr('Enable sharing for new matches? Each clip waits for your review unless you turn on auto-post. Anyone with a link can watch and hear any recorded voice chat.',
       'Включить публикацию новых совпадений? Пока автопубликация выключена, каждый клип ждёт проверки. Любой, у кого есть ссылка, сможет посмотреть видео и услышать записанный голосовой чат.')
   if (confirm(question)) post('/mode',{live:!current.Live})

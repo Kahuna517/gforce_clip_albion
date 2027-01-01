@@ -28,17 +28,23 @@ Your settings and queue stay on this PC.
    with the install link. Keep your bot token private. Copy the message
    link from one EU kill card, verify Discord and check the names.
 
+   To switch later, choose Discord → Change channel on the dashboard.
+   Capture can stay on. Finish pending shares before stopping sharing.
+   Paste a message link from the new channel and verify it. Turn sharing
+   and auto-post back on if you use them.
+
 5. To save kills automatically, follow the NVIDIA instructions in the
    guide. Test detects kills without saving. Enter the game or change
    zones once so GSpot can link your character. Choose Auto-save kills
    when ready and keep Albion in front until the replay saves. Use your
    NVIDIA shortcut for assists.
 
-   To filter kills, enter your own Minimum PvP fame per kill and click
-   Apply. 0 allows all kills. For example, 100,000 saves kills worth
-   100,000 or more in base PvP fame. GSpot ignores the Premium bonus
-   and works with chat hidden. With a minimum set, low or unconfirmed
-   rewards are skipped. Your manual shortcut still works.
+   On the dashboard, open Replay capture → Fame & loot delay. Enter your
+   Minimum PvP fame per kill and click Apply. 0 allows all kills.
+   A minimum of 100,000 includes kills worth exactly 100,000 in base
+   PvP fame. GSpot ignores the Premium bonus and works with chat hidden.
+   With a minimum set, low or unconfirmed rewards are skipped. Your
+   manual shortcut still works.
 
    On a one-minute replay GSpot waits 20 seconds for another qualifying
    kill, then counts loot time from the last qualifying kill.
@@ -94,12 +100,19 @@ GSpot running in the Windows tray. See README.md for troubleshooting.
    ссылку на установку. Токен бота храните в тайне. Скопируйте ссылку
    на сообщение с одним убийством EU. После проверки сверьте имена.
 
+   Чтобы сменить канал, выберите на панели Discord → «Сменить канал».
+   Запись можно оставить включённой. Дождитесь окончания отправки
+   повторов и остановите публикацию. Вставьте ссылку на сообщение
+   из нового канала и проверьте её. При необходимости снова включите
+   публикацию и автопубликацию.
+
 5. Для автозаписи настройте NVIDIA по инструкции. В режиме «Тест»
    программа определяет убийства без записи. Войдите в игру или смените
    локацию для привязки персонажа. Включите «Автозапись убийств».
    До сохранения повтора не переключайтесь с Albion. Ассисты сохраняйте
    вручную.
 
+   На панели откройте «Запись повторов» → «Слава и задержка».
    В поле «Минимум PvP-славы за убийство» можно задать свой порог.
    Нажмите «Применить». 0 — все убийства. При пороге 100 000 подходит
    и ровно 100 000. Учитывается ваша базовая слава без премиум-бонуса,

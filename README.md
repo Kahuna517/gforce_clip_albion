@@ -36,13 +36,13 @@ GSpot verifies the GitHub download hash and checks the publisher's signature bef
 
 Packet capture starts **Off**, including after upgrading from the screen reader. It works in Preview and when sharing is enabled. Keep the `capture` folder beside `GSpot.exe`. Only automatic detection needs [Npcap](https://npcap.com/guide/npcap-users-guide.html) and the [Windows x64 .NET 10 runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
 
-1. Confirm your character and recording folder. Under **NVIDIA Instant Replay**, select **Test** and enter the game on Albion EU. Look for **Receiving Albion EU events**. If already playing, change zones once. Look for **Kahuna linked** (or your character’s name) before fighting in the Mists. Test detects kills without saving. Switching to Auto-save keeps the link.
+1. Confirm your character and recording folder. Under **Replay capture**, select **Test** and enter the game on Albion EU. Look for **Receiving Albion EU events**. If already playing, change zones once. Look for **Kahuna linked** (or your character’s name) before fighting in the Mists. Test detects kills without saving. Switching to Auto-save keeps the link.
 2. Turn on Instant Replay in NVIDIA Overlay. Check the recording folder, duration and audio. GSpot uses the [NVIDIA app’s local server](https://github.com/NVIDIA/skills/blob/main/skills/nvidia-app/references/connection.md) at `127.0.0.1:13508`. [Saving a replay](https://github.com/NVIDIA/skills/blob/main/skills/nvidia-app/references/overlay-capture.md) requires standard MCP access or higher. Your NVIDIA settings and shortcuts stay unchanged.
-3. Use **Time to loot after the last kill** to set the delay after a follow-up kill. The slider runs from 1 to 30 seconds and starts at 15. Changes apply to the next fight.
+3. Open **Fame & loot delay** and use **Time to loot after the last kill** to set the delay after a follow-up kill. The slider runs from 1 to 30 seconds and starts at 15. Changes apply to the next fight.
 4. Select **Auto-save kills** and confirm. Keep Albion in front until the save. Switching away cancels it. If you use your shortcut and the recording covers the fight, GSpot counts that save.
 5. Look for **Replay found** and the MP4 name. GSpot checks that the file is readable and spans the kill. If no such file appears within 30 seconds of the request, check the warning, Instant Replay and the recording folder. NVIDIA can include audio and desktop activity in its buffer.
 
-**Minimum PvP fame per kill.** Enter your own minimum under **NVIDIA Instant Replay** and choose **Apply**. The default of **0** keeps all personal kills eligible. GSpot remembers this setting on your PC. Starting with v0.2.4, it uses your base PvP fame from game events and ignores the Premium bonus. Your saved minimum stays the same when you update. Chat can be hidden or filtered.
+**Minimum PvP fame per kill.** Enter your own minimum under **Replay capture → Fame & loot delay** and choose **Apply**. The default of **0** keeps all personal kills eligible. GSpot remembers this setting on your PC. Starting with v0.2.4, it uses your base PvP fame from game events and ignores the Premium bonus. Your saved minimum stays the same when you update. Chat can be hidden or filtered.
 
 For example, a **100,000** minimum includes exactly 100,000 base fame. A kill worth 97,416 is skipped even if chat shows 146,124 with Premium. Each kill is checked separately. With a positive minimum, an unconfirmed reward is skipped and the dashboard explains why. **Test** shows the decision without saving. Your manual shortcut always works.
 
@@ -83,7 +83,7 @@ Open **YouTube setup guide**. Use the same Google Cloud project for every step.
 2. In [Branding](https://console.cloud.google.com/auth/branding), choose **Get started**. Enter the app name and support email. For a personal account choose **External**. Enter your contact email, review the terms and create the app.
 3. In [Audience](https://console.cloud.google.com/auth/audience), under **Test users**, choose **Add users** and save the email you use for YouTube. In [Data Access](https://console.cloud.google.com/auth/scopes), choose **Add or remove scopes**, select `https://www.googleapis.com/auth/youtube.upload` and save. [Google’s consent guide](https://developers.google.com/workspace/guides/configure-oauth-consent) explains these settings.
 4. In [Clients](https://console.cloud.google.com/auth/clients), click **Create client**, select **Desktop app**, name the client and click **Create**. Download the JSON immediately. Keep it private and outside the folder you share with friends. [Google’s upload guide](https://developers.google.com/youtube/data/guides/uploading_a_video) lists the required credentials.
-5. In GSpot choose **Connect YouTube**, select that JSON and sign in to your intended channel. GSpot requests upload access only. For External apps in Testing, [Google expires this access after seven days](https://developers.google.com/identity/protocols/oauth2#expiration). Use **Switch channel** to sign in again.
+5. In GSpot choose **Connect YouTube**, select that JSON and sign in to your intended channel. GSpot requests upload access only. For External apps in Testing, [Google expires this access after seven days](https://developers.google.com/identity/protocols/oauth2#expiration). Use **Switch YouTube channel** to sign in again.
 
 ### Sharing and switching hosts
 
@@ -93,13 +93,24 @@ Choose **Enable sharing** when ready. Only new recordings qualify. Check your au
 
 To switch back, choose the saved host and click **Use YouTube** or **Use Cloudinary**. Finish pending uploads or skip their retries first. A successful account change turns auto-post off and sends unfinished failed uploads back to review. Previously uploaded videos keep their links, including when you retry a Discord reply or thread.
 
+## Change the Discord channel
+
+**You can leave replay capture on.** Under **Discord**, use **Open channel** to check the current destination. To switch channels, choose **Change channel**.
+
+1. If sharing is on, finish any pending shares you want to keep. Choose **Stop sharing & continue**. This turns off auto-post and skips pending replays. Original files stay on your PC and uploaded videos stay online.
+2. In the new channel, right-click a KillBoard#1 EU card and select **Copy Message Link**. Paste it over the old link. GSpot reuses your saved bot token unless you open **Change bot token** and enter a new one.
+3. Choose **Verify & save channel** and check the names. If verification fails, the old channel stays saved. Sharing stays off until you enable it again.
+4. To resume posting, choose **Enable sharing**. If you used auto-post, open **Auto-post & replies** and turn **Auto-post without review** back on.
+
+Use **Player & folder** to change the character or recording path. If both the old folder and the Discord card are unavailable, choose **Edit player, folder & Discord together** after the failed check. Saving a different player or folder turns capture off.
+
 ## Discord replies and threads
 
 For Cloudinary shares, GSpot checks each public MP4 link and posts the replay in [Discord’s Media Gallery](https://docs.discord.com/developers/components/reference#media-gallery). Both parts appear in playback order in the same reply or thread. GSpot waits for Discord to report video dimensions for every part before marking the replay shared and archiving the thread. The dashboard has **Open video** for one MP4 or separate **Part 1** and **Part 2** links. YouTube shares and existing Discord messages keep their links.
 
 **Player check at** means the video is already online. About six minutes after the Discord message was sent, GSpot checks it again. If the player is still missing, GSpot verifies the MP4 and refreshes the same bot message once. This step keeps the original link and uses no extra upload or post. The thread stays open until Discord recognizes the video. A missing or changed message needs attention.
 
-Under **Sharing**, **Post as a thread** applies to future manual and automatic shares. Changing the checkbox saves it immediately, even in Preview. It stays set after a restart. Previously queued shares keep their destination.
+Under **Sharing → Auto-post & replies**, **Post as a thread** applies to future manual and automatic shares. Changing the checkbox saves it immediately, even in Preview. It stays set after a restart. Previously queued shares keep their destination.
 
 - **Unticked** (default) posts a normal Discord reply to the matching KillBoard card.
 - **Ticked** puts each replay in a public **🎬 Watch replay** thread attached to its card. GSpot archives the thread and removes its own creation notice. People can still open the thread from the card.
@@ -107,7 +118,7 @@ Under **Sharing**, **Post as a thread** applies to future manual and automatic s
 ## Auto-post full replays
 
 1. Enable sharing and check the selected video account, the Discord destination and the audio in a sample replay. Keep only Albion replays in the watched folder.
-2. Under **Sharing**, select **Kills**, **Assists** or both. Only **Kills** is preselected. Use your NVIDIA shortcut to save assists. Automatic capture detects personal kills only.
+2. Under **Sharing → Auto-post & replies**, select **Kills**, **Assists** or both. Only **Kills** is preselected. Use your NVIDIA shortcut to save assists. Automatic capture detects personal kills only.
 3. Tick **Auto-post without review** and confirm. It starts off. Once enabled, it stays on across restarts and works with the dashboard closed. Adding a new event type asks for confirmation again.
 
 GSpot shares the **entire replay with recorded audio** and uses the generated title. This includes manually saved replays. Anyone with the links can see and hear everything recorded, including background audio.
@@ -142,7 +153,7 @@ Both choices cancel pending work for that replay and remove its temporary cut. W
 
 ## Switch YouTube channels
 
-Click **Switch channel** and choose the Google account and YouTube channel in Google's sign-in screen. This reuses the saved Desktop app JSON. GSpot cannot display the channel name with upload-only access. If Google skips the channel chooser, [check the default YouTube channel](https://support.google.com/youtube/answer/6019090). For another Gmail account, add it to [Audience → Test users](https://console.cloud.google.com/auth/audience) while the app is in Testing.
+Click **Switch YouTube channel** and choose the Google account and YouTube channel in Google's sign-in screen. This reuses the saved Desktop app JSON. GSpot cannot display the channel name with upload-only access. If Google skips the channel chooser, [check the default YouTube channel](https://support.google.com/youtube/answer/6019090). For another Gmail account, add it to [Audience → Test users](https://console.cloud.google.com/auth/audience) while the app is in Testing.
 
 Canceling sign-in keeps the previous connection. Finish pending uploads or skip their retries before switching. Failed uploads return to review on a successful switch. Previously uploaded videos keep their original links.
 

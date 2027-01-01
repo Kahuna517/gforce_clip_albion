@@ -137,7 +137,7 @@ var russianMessages = strings.NewReplacer(
 	"YouTube returned an invalid upload address", "YouTube вернул неверный адрес загрузки",
 	errUploadExpired.Error(), "Срок загрузки на YouTube истёк. Проверьте, нет ли видео в Творческой студии YouTube, прежде чем начать загрузку заново.",
 	"YouTube did not confirm an unlisted video. Check YouTube Studio before retrying", "YouTube не подтвердил доступ по ссылке. Перед повторной попыткой проверьте Творческую студию YouTube.",
-	"use Switch channel to sign in to YouTube again", "нажмите «Сменить канал», чтобы снова войти в YouTube",
+	"use Switch YouTube channel to sign in again", "нажмите «Сменить канал YouTube», чтобы снова войти в аккаунт",
 	"invalid YouTube upload position", "Неверная позиция загрузки на YouTube",
 	"YouTube did not acknowledge the uploaded bytes", "YouTube не подтвердил получение данных",
 	"empty replay", "Пустая запись",

@@ -81,7 +81,7 @@ func send(req *http.Request, result any) (*http.Response, error) {
 		case req.Host == "www.googleapis.com" && req.URL.Path == "/upload/youtube/v3/videos" && res.StatusCode == 400:
 			hint = youtubeUploadHint(res.Body)
 		case req.Host == "oauth2.googleapis.com" && (res.StatusCode == 400 || res.StatusCode == 401):
-			hint = " · use Switch channel to sign in to YouTube again"
+			hint = " · use Switch YouTube channel to sign in again"
 		}
 		err := fmt.Errorf("%s: %s%s", req.Host, res.Status, hint)
 		switch res.StatusCode {
